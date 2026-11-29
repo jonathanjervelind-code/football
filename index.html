@@ -10,45 +10,46 @@
 <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
 <title>Football</title>
 <style>
-:root{color-scheme:light dark;--bg:#080808;--fg:#f5f5f3;--sub:rgba(255,255,255,.55);--line:#161616;--edge:#222;--panel:#0d0d0d;--pl:#2a2a2a;--serif:ui-serif,"New York",Charter,Georgia,serif}
-@media (prefers-color-scheme: light){:root{--bg:#fafaf8;--fg:#0c0c0c;--sub:rgba(0,0,0,.5);--line:#e8e8e6;--edge:#dadad8;--panel:#fff;--pl:#dcdcda}}
+:root{color-scheme:light dark;--bg:#080808;--fg:#f5f5f3;--sub:rgba(255,255,255,.58);--sub2:rgba(255,255,255,.34);--line:#191919;--edge:#222;--panel:#0d0d0d;--pl:#2a2a2a;--green:#3cb55e;--red:#d6453d;--yellow:#e8c43a;--serif:ui-serif,"New York",Charter,Georgia,serif}
+@media (prefers-color-scheme: light){:root{--bg:#fafaf8;--fg:#0c0c0c;--sub:rgba(0,0,0,.55);--sub2:rgba(0,0,0,.32);--line:#ebebe9;--edge:#dadad8;--panel:#fff;--pl:#dcdcda}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--serif);font-variant-numeric:tabular-nums lining-nums;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer}
 
 /* Sidor */
 .view{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 48px);background:var(--bg);transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s cubic-bezier(.2,.8,.2,1);will-change:transform;touch-action:pan-y}
-.view.sub{padding-top:calc(env(safe-area-inset-top) + 66px)}
+.view.sub{padding-top:calc(env(safe-area-inset-top) + 58px)}
 .view.off{transform:translateX(100%)}
 .view.under{transform:translateX(-28%);opacity:.35}
 .view.drag{transition:none}
 .view.spring{transition:transform .55s cubic-bezier(.34,1.45,.64,1) !important}
 #sb{position:fixed;left:0;right:0;top:0;height:max(20px,env(safe-area-inset-top));z-index:7;background:var(--bg);opacity:.86;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.top{position:fixed;left:0;right:0;top:0;z-index:6;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 14px);transform:translateY(-100%);transition:transform .25s}
+.top{position:fixed;left:0;right:0;top:0;z-index:6;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 6px);transform:translateY(-100%);transition:transform .25s}
 .top.on{transform:none}
 .bar{position:relative;height:44px}
 .back{position:absolute;left:12px;top:0;width:44px;height:44px}
 .back::before{content:"";position:absolute;left:10px;top:16px;width:11px;height:11px;border-left:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);transform:rotate(45deg)}
 
 /* Rubriker */
-.day{font-size:22px;line-height:1.2;margin:40px 0 0}
+.day{font-size:20px;line-height:1.2;margin:36px 0 0}
 .view>:first-child{margin-top:0 !important}
-.sec{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:15px;color:var(--sub);margin:28px 0 8px}
-.day+.sec{margin-top:16px}
-.go{padding-right:14px;position:relative}
-.go::after{content:"";position:absolute;right:2px;top:50%;width:6px;height:6px;margin-top:-4px;border-right:1.5px solid var(--sub);border-top:1.5px solid var(--sub);transform:rotate(45deg)}
-.hd1{display:flex;align-items:center;gap:12px;font-size:28px;line-height:1.15;margin-bottom:8px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:13px;color:var(--sub);margin:24px 0 6px}
+.day+.sec{margin-top:14px}
+.go{padding-right:12px;position:relative}
+.go::after{content:"";position:absolute;right:1px;top:50%;width:5px;height:5px;margin-top:-3px;border-right:1.3px solid var(--sub);border-top:1.3px solid var(--sub);transform:rotate(45deg)}
+.hd1{display:flex;align-items:center;gap:12px;font-size:26px;line-height:1.15;margin-bottom:4px}
+.hd1 .cr{width:34px;height:34px}
 
 /* Matchrader */
-.mrow{display:flex;align-items:flex-start;gap:16px;width:100%;padding:14px 0;border-top:1px solid var(--line)}
-.mm{width:64px;flex:none;font-size:15px;line-height:1.55;color:var(--sub);white-space:nowrap}
+.mrow{display:flex;align-items:flex-start;gap:14px;width:100%;padding:12px 0;border-top:1px solid var(--line)}
+.mm{width:52px;flex:none;font-size:13px;line-height:1.75;color:var(--sub);white-space:nowrap}
 .tt{flex:1;min-width:0}
-.tr{display:flex;justify-content:space-between;gap:16px;font-size:17px;line-height:1.4}
+.tr{display:flex;justify-content:space-between;gap:16px;font-size:16px;line-height:1.45}
 .tr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tr.lo{color:var(--sub)}
-.td{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 10px 1px 0;vertical-align:middle;flex:none}
+.td{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 9px 1px 0;vertical-align:middle;flex:none}
 .tr.lo .td{opacity:.45}
-.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:#3cb55e;margin-right:6px;vertical-align:2px;animation:lv 2.4s ease-in-out infinite}
+.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px;animation:lv 2.4s ease-in-out infinite}
 @keyframes lv{50%{opacity:.35}}
 .empty{font-size:15px;color:var(--sub);text-align:center;padding:40px 0}
 .ld{position:relative;width:24px;height:24px;margin:96px auto}
@@ -56,64 +57,104 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;te
 .ld::after{animation-delay:-.55s}
 @keyframes orb{from{transform:rotate(0) translateX(6px)}to{transform:rotate(360deg) translateX(6px)}}
 
-/* Tabell */
-.trw{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.3}
-.trw.cut{border-top-color:var(--sub)}
-.trw.th{border-top:0;padding:0 0 6px;font-size:15px;color:var(--sub)}
-.trw .r{width:22px;flex:none;color:var(--sub);text-align:right}
+/* Tabell: placering vänsterställd och grå, poäng starkast, resten i två grå nivåer */
+.trw{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.3}
+.trw.cut{border-top-color:var(--sub2)}
+.trw.th{border-top:0;padding:0 0 4px;font-size:12px;color:var(--sub2)}
+.trw .r{width:18px;flex:none;color:var(--sub2);font-size:13px}
 .trw .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trw .c{width:30px;flex:none;text-align:right}
-.trw .c.g{width:38px;color:var(--sub)}
+.trw .c{width:26px;flex:none;text-align:right;font-size:13px;color:var(--sub2)}
+.trw .c.g{width:32px;color:var(--sub)}
+.trw .c.p{width:26px;font-size:15px;color:var(--fg)}
+.trw.th .c{font-size:12px;color:var(--sub2)}
 .trw.me .n,.trw.me .c.p{font-weight:600}
 
-/* Matchen */
-.mh{padding:0 0 8px}
-.ms{font-size:15px;color:var(--sub);margin-bottom:14px}
-.mt{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0}
-.mt .n{flex:1;min-width:0;font-size:22px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mt .s{font-size:22px;line-height:1.2}
-.mt.lo{color:var(--sub)}
-.cr{width:30px;height:30px;object-fit:contain;flex:none;filter:url(#duoL)}
+/* Matchhuvud: märke, resultat, märke */
+.mh{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;padding:6px 0 0}
+.mh .tm{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.mh .tm .cr{width:48px;height:48px}
+.mh .tm .n{font-size:14px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mh .sc{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.mh .sc .s{font-size:36px;line-height:1;letter-spacing:.02em}
+.mh .sc .w{font-size:13px;color:var(--sub);margin-top:8px;white-space:nowrap}
+.mh .sc .w .live{vertical-align:1px}
+.scs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px;font-size:12px;line-height:1.6;color:var(--sub)}
+.scs div:first-child{text-align:right}
+.scs span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcomp{font-size:13px;color:var(--sub);text-align:center;margin-bottom:14px}
+.cr{object-fit:contain;flex:none;filter:url(#duoL)}
 @media (prefers-color-scheme: dark){.cr{filter:url(#duoD)}}
-.chs{display:block;width:100%;margin-top:20px;overflow:visible}
-.det{display:flex;align-items:center;gap:12px;height:44px;font-size:17px;border-bottom:1px solid var(--line)}
+
+/* Flikar i matchen */
+.tabs{display:flex;justify-content:center;gap:24px;margin:24px -20px 0;padding:0 20px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.tabs button{color:var(--sub2);transition:color .15s}
+.tabs button.on{color:var(--fg)}
+
+/* Händelser: minuten i mitten, hemmalaget till vänster, bortalaget till höger */
+.evs{margin-top:8px}
+.ev{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;min-height:44px;padding:4px 0}
+.ev .m{text-align:center;font-size:13px;color:var(--sub)}
+.ev .s{display:flex;align-items:center;gap:8px;min-width:0}
+.ev .s.h{justify-content:flex-end;text-align:right}
+.ev .s.h .t{order:1}
+.ev .s.h .ic{order:2}
+.ev .t{min-width:0;display:flex;flex-direction:column;font-size:15px;line-height:1.25}
+.ev .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .t small{font-size:12px;color:var(--sub)}
+.ev.mid{min-height:32px;grid-template-columns:1fr auto 1fr;gap:10px}
+.ev.mid .m{grid-column:2;color:var(--sub2)}
+.ev.mid::before,.ev.mid::after{content:"";height:1px;background:var(--line)}
+.ev.mid::before{grid-column:1;grid-row:1}
+.ev.mid::after{grid-column:3;grid-row:1}
+.ic{width:16px;height:16px;flex:none;display:block}
+
+/* Statistik */
+.ks{padding:10px 0}
+.ks .kv{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.ks .kv span:nth-child(2){font-size:13px;color:var(--sub)}
+.ks .kb{display:flex;gap:3px;margin-top:7px}
+.ks .kb i{height:3px;border-radius:1.5px}
+.ks .kb i:last-child{flex:1}
+
+/* Skott */
+.pitch{display:block;width:100%;margin-top:16px}
+.det{display:flex;align-items:center;gap:10px;height:40px;font-size:15px}
 .det .w{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
 .det .w .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.det .w s,.det .x{text-decoration:none;font-size:15px;color:var(--sub);flex:none}
-.ks{padding:12px 0}
-.ks .kv{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
-.ks .kv span:nth-child(2){font-size:15px;color:var(--sub)}
-.ks .kb{display:flex;gap:3px;margin-top:8px}
-.ks .kb i{height:3px}
-.ks .kb i:last-child{flex:1}
-.pitch{display:block;width:100%}
-.sy{width:20px;height:20px;flex:none;display:block}
-.ev{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:17px;line-height:1.3}
-.ev .m{width:40px;flex:none;font-size:15px;color:var(--sub)}
-.ev .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ev .w s{text-decoration:none;font-size:15px;color:var(--sub);margin-left:8px}
-.ev.r{flex-direction:row-reverse;text-align:right}
-.ev.r .m{text-align:right}
-.mk{width:20px;height:20px;flex:none;display:grid;place-items:center}
-.mk i{display:block}
-.card{width:9px;height:12px;border-radius:1.5px}
-.lu{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;font-size:17px;line-height:1.3}
-.lu .j{width:24px;flex:none;font-size:15px;color:var(--sub);text-align:right}
-.lu .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lu .f{display:flex;align-items:center;gap:6px;flex:none;font-size:15px;color:var(--sub)}
-.lu.bench{color:var(--sub)}
-.lu.dim{color:var(--sub)}
-.lgap{height:10px}
+.det .w s,.det .x{text-decoration:none;font-size:13px;color:var(--sub);flex:none}
+.sy{width:18px;height:18px;flex:none;display:block}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:4px;font-size:12px;color:var(--sub)}
+.key span{display:flex;align-items:center;gap:5px}
+.key svg{width:12px;height:12px}
+
+/* Uppställning på planen */
+.lp{position:relative;width:100%;aspect-ratio:68/112;margin-top:16px;border:1px solid var(--pl);border-radius:6px}
+.lp svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.pl{position:absolute;width:68px;margin-left:-34px;display:flex;flex-direction:column;align-items:center;transform:translateY(-50%)}
+.pl .ph{position:relative;width:36px;height:36px;border-radius:50%;background:var(--tc) center/cover no-repeat;display:grid;place-items:center;font-size:13px;color:#fff;box-shadow:0 0 0 1.5px var(--bg)}
+.pl .ph img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 15%;background:var(--panel);filter:grayscale(1)}
+.pl .nm{font-size:11px;line-height:1.2;margin-top:4px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .bd{position:absolute;width:14px;height:14px}
+.pl .bd.g{right:-5px;top:-4px}
+.pl .bd.c{left:-3px;top:-3px;width:8px;height:11px;border-radius:1.5px}
+.pl .bd.o{right:-5px;bottom:-4px}
+.pl.dim{opacity:.35}
+.lteam{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:16px}
+.bench{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.bench .n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.bench .n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bench .n small{font-size:12px;color:var(--sub)}
+.bench .m{font-size:13px;color:var(--sub)}
 
 #pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 34px);z-index:4;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--fg);opacity:0}
 #pull.armed{transform:scale(1.8);transition:transform .18s cubic-bezier(.34,1.8,.64,1)}
 #pull.pop{opacity:0 !important;transform:scale(3.2);transition:transform .3s ease-out,opacity .3s ease-out}
-#note{position:fixed;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 20px);z-index:8;background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.14);opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#note{position:fixed;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 20px);z-index:8;background:var(--panel);border-radius:14px;padding:12px 16px;box-shadow:0 8px 30px rgba(0,0,0,.14);opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
 #note.on{opacity:1;transform:none;pointer-events:auto}
-#note .nt{font-size:15px;color:var(--sub)}
-#note .nn{font-size:17px;margin-top:4px}
+#note .nt{font-size:13px;color:var(--sub)}
+#note .nn{font-size:16px;margin-top:3px}
 #hap{position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;pointer-events:none}
-</style></head>
+</style>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <filter id="duoL" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".047 .047 .98 .98"/><feFuncG type="table" tableValues=".047 .047 .98 .98"/><feFuncB type="table" tableValues=".047 .047 .973 .973"/></feComponentTransfer></filter>
@@ -460,21 +501,15 @@ function symSvg(cx, cy, r, k, c, sw){
 }
 function sym(k, v, c){ return '<svg class="sy" viewBox="0 0 20 20">' + symSvg(10, 10, (3 + Math.sqrt(v || 0) * 6.5).toFixed(1), k, c, 1.3) + '</svg>' }
 
-// Chanserna på en tidslinje 0–90: hemmalaget ovanför, bortalaget under. Storlek är chansens kvalitet.
-function chancesH(sh, H, col, hit, end){
-  var W = 350, mid = 40, Ht = 80, px = 12
-  var max = Math.max(90, end || 0, sh.reduce(function(a, x){ return Math.max(a, x.min) }, 0))
-  function X(m){ return (px + Math.min(m, max) / max * (W - 2 * px)).toFixed(1) }
-  var g = '<line x1="' + px + '" y1="' + mid + '" x2="' + (W - px) + '" y2="' + mid + '" stroke="var(--pl)" stroke-width="1"/>' +
-    [0, 45, 90].map(function(m){ return '<line x1="' + X(m) + '" y1="' + (mid - 4) + '" x2="' + X(m) + '" y2="' + (mid + 4) + '" stroke="var(--pl)" stroke-width="1"/>' }).join("")
-  if (end) g += '<circle cx="' + X(end) + '" cy="' + mid + '" r="2.5" fill="var(--fg)"/>'
-  function one(x){
-    var on = !hit || hit(x), c = on ? col[x.team] || "var(--sub)" : "var(--pl)", r = 3 + Math.sqrt(x.xg) * 9, y = x.team === H ? mid - 6 - r : mid + 6 + r
-    return '<g data-si="' + x.i + '">' + symSvg(X(x.min), y.toFixed(1), r.toFixed(1), x.k, c, 1.5) + '<circle cx="' + X(x.min) + '" cy="' + y.toFixed(1) + '" r="' + Math.max(r, 11).toFixed(1) + '" fill="transparent"/></g>'
-  }
-  var lo = sh.filter(function(x){ return hit && !hit(x) }), hi = sh.filter(function(x){ return !hit || hit(x) }).sort(function(a, b){ return b.xg - a.xg })
-  return '<svg class="chs" viewBox="0 0 ' + W + ' ' + Ht + '">' + g + lo.map(one).join("") + hi.map(one).join("") + '</svg>'
-}
+// ---------- Ikoner ----------
+function icBall(c){ return '<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="' + c + '" stroke-width="1.2"/><path d="M8 5.4l2.5 1.8-1 2.9H6.5l-1-2.9z" fill="' + c + '"/><path d="M8 5.4V1.6M10.5 7.2l3.5-1.2M9.5 10.1l2 3M6.5 10.1l-2 3M5.5 7.2L2 6" stroke="' + c + '" stroke-width="1"/></svg>' }
+function icCard(c){ return '<svg class="ic" viewBox="0 0 16 16"><rect x="4" y="2" width="8" height="12" rx="1.3" fill="' + c + '"/></svg>' }
+// Byte: grön pil upp (in), röd pil ner (ut)
+function icSub(){ return '<svg class="ic" viewBox="0 0 16 16"><path d="M5 13V3.5M2 6.5l3-3 3 3" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 3v9.5M8 9.5l3 3 3-3" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+function icIn(){ return '<svg class="ic" viewBox="0 0 16 16"><path d="M8 13V3.5M4.5 7l3.5-3.5L11.5 7" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+function icOut(){ return '<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="var(--bg)"/><path d="M8 3v9.5M4.5 9l3.5 3.5L11.5 9" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+function nm(a){ return (a && (a.shortName || a.displayName)) || "" }
+
 // Skottkarta: hemmalaget till vänster, som i rubriken. Varje chans har en stor yta att trycka på.
 function pitchH(list, H, col, hit, sel){
   var L = 'fill="none" stroke="var(--pl)" stroke-width=".3"'
@@ -490,96 +525,171 @@ function pitchH(list, H, col, hit, sel){
   return '<svg class="pitch" viewBox="-.5 -.5 106 69">' + g + lo.map(dot).join("") + (sel >= 0 ? hi.map(path).join("") : "") + hi.map(dot).join("") + '</svg>'
 }
 var WORD = { goal: "Mål", on: "Räddad", off: "Utanför", blk: "Blockerad", post: "Stolpe" }
-// Händelser: mål, kort och byten, hemmalaget till vänster och bortalaget till höger
-function eventsH(sum, H, col){
-  var ke = (sum.keyEvents || []).filter(function(e){ var t = (e.type && e.type.type) || ""; return isGoalType(t) || t === "yellow-card" || t === "red-card" || t === "substitution" })
-  if (!ke.length) return ""
-  return '<div class="sec">Händelser</div>' + ke.map(function(e){
-    var t = e.type.type, team = e.team && e.team.displayName, c = col[team] || "var(--sub)", ps = e.participants || []
-    var who = ps[0] && ps[0].athlete ? ps[0].athlete.displayName : "", extra = ""
-    var mk
-    if (isGoalType(t)){ mk = '<svg class="sy" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="' + c + '"/></svg>'; if (/own goal/i.test(e.text || "")) extra = "självmål" }
-    else if (t === "substitution"){ mk = '<svg class="sy" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5" fill="none" stroke="var(--sub)" stroke-width="1.3"/></svg>'; extra = ps[1] && ps[1].athlete ? "för " + ps[1].athlete.displayName : "" }
-    else mk = '<span class="mk"><i class="card" style="background:' + (t === "red-card" ? "#d6453d" : "#e8c43a") + '"></i></span>'
-    return '<div class="ev' + (team === H ? "" : " r") + '"><span class="m">' + escH((e.clock && e.clock.displayValue) || "") + '</span>' + mk + '<span class="w">' + escH(who) + (extra ? '<s>' + escH(extra) + '</s>' : "") + '</span></div>'
-  }).join("")
+
+// Händelser: minuten i mitten, hemmalaget till vänster och bortalaget till höger. Mål visar ställningen.
+function eventsH(sum, H){
+  var ke = sum.keyEvents || [], hs = 0, as = 0, rows = []
+  ke.forEach(function(e){
+    var t = (e.type && e.type.type) || "", team = e.team && e.team.displayName, ps = e.participants || [], a = ps[0] && ps[0].athlete
+    var m = (e.clock && e.clock.displayValue) || ""
+    if (t === "halftime"){ rows.push('<div class="ev mid"><span class="m">Halvtid ' + hs + "–" + as + '</span></div>'); return }
+    var ic, name = nm(a), small = ""
+    if (isGoalType(t)){
+      var own = /own goal/i.test(e.text || "")
+      if (team === H) hs++; else as++
+      ic = icBall(own ? "var(--red)" : "var(--fg)"); small = hs + "–" + as + (own ? ", självmål" : t === "penalty---scored" ? ", straff" : "")
+    } else if (t === "yellow-card") ic = icCard("var(--yellow)")
+    else if (t === "red-card") ic = icCard("var(--red)")
+    else if (t === "substitution"){ ic = icSub(); small = ps[1] && ps[1].athlete ? nm(ps[1].athlete) : "" }
+    else return
+    var body = '<span class="s ' + (team === H ? "h" : "a") + '">' + ic + '<span class="t"><span>' + escH(name) + '</span>' + (small ? '<small>' + escH(small) + '</small>' : "") + '</span></span>'
+    rows.push('<div class="ev">' + (team === H ? body + '<span class="m">' + escH(m) + '</span><span></span>' : '<span></span><span class="m">' + escH(m) + '</span>' + body) + '</div>')
+  })
+  return rows.length ? '<div class="evs">' + rows.join("") + '</div>' : ""
 }
-// Uppställning: startelvan i ordning från målvakten, inbytta under
-function lineupH(sum, col, H, sel){
-  var ro = sum.rosters || []
-  if (!ro.length) return ""
-  var subMin = {}
-  ;(sum.keyEvents || []).forEach(function(e){ if (e.type && e.type.type === "substitution"){ (e.participants || []).forEach(function(p, i){ if (p.athlete) subMin[p.athlete.id + (i ? "o" : "i")] = (e.clock && e.clock.displayValue) || "" }) } })
-  return ro.slice().sort(function(a){ return a.homeAway === "home" ? -1 : 1 }).map(function(t){
-    var c = col[t.team.displayName] || "var(--sub)", r = t.roster || []
-    function st(p, n){ var s = (p.stats || []).filter(function(x){ return x.name === n })[0]; return s ? +s.value || 0 : 0 }
-    function row(p, bench){
-      var id = String(p.athlete.id), g = st(p, "totalGoals"), yc = st(p, "yellowCards"), rc = st(p, "redCards"), f = ""
-      for (var i = 0; i < g; i++) f += '<svg class="sy" viewBox="0 0 20 20" style="width:12px;height:12px"><circle cx="10" cy="10" r="7" fill="' + c + '"/></svg>'
-      if (rc) f += '<i class="card" style="background:#d6453d"></i>'; else if (yc) f += '<i class="card" style="background:#e8c43a"></i>'
-      if (!bench && p.subbedOut && subMin[id + "o"]) f += '<span>' + escH(subMin[id + "o"]) + '</span>'
-      if (bench && subMin[id + "i"]) f += '<span>' + escH(subMin[id + "i"]) + '</span>'
-      return '<button class="lu' + (bench ? " bench" : "") + (sel && sel !== id ? " dim" : "") + '" data-pl="' + escH(id) + '"><span class="j">' + escH(p.jersey) + '</span><span class="n">' + escH(p.athlete.displayName) + '</span><span class="f">' + f + '</span></button>'
-    }
-    var start = r.filter(function(p){ return p.starter }).sort(function(a, b){ return (+a.formationPlace || 99) - (+b.formationPlace || 99) })
-    var inn = r.filter(function(p){ return !p.starter && p.subbedIn })
-    return '<div class="sec"><span><i class="td" style="background:' + c + '"></i>' + escH(t.team.displayName) + '</span><span>' + escH(t.formation || "") + '</span></div>' +
-      start.map(function(p){ return row(p) }).join("") + (inn.length ? '<div class="lgap"></div>' + inn.map(function(p){ return row(p, true) }).join("") : "")
-  }).join("")
+
+// Uppställning: båda lagen på en stående plan. Hemmalaget nerifrån, bortalaget uppifrån.
+function tierOf(ab){
+  ab = (ab || "").toUpperCase()
+  if (ab === "G" || ab === "GK") return 0
+  if (/^(RB|LB|CB|CD|D|RWB|LWB|SW)/.test(ab)) return 1
+  if (/^DM/.test(ab)) return 2
+  if (/^(CM|M|LM|RM)/.test(ab)) return 3
+  if (/^(AM|LW|RW|W)/.test(ab)) return 4
+  return 5
+}
+// Vänster till höger: ytter (LB, LM) längst ut, inre (CD-L, AM-L) närmare mitten
+function sideOf(ab){ ab = (ab || "").toUpperCase(); if (/-L$/.test(ab)) return -1; if (/-R$/.test(ab)) return 1; if (/^L/.test(ab)) return -2; if (/^R/.test(ab)) return 2; return 0 }
+function linesOf(t){
+  var st = (t.roster || []).filter(function(p){ return p.starter })
+  var ab = function(p){ return p.position && p.position.abbreviation }
+  var gk = st.filter(function(p){ return tierOf(ab(p)) === 0 }), out = st.filter(function(p){ return tierOf(ab(p)) !== 0 })
+  out.sort(function(a, b){ return (tierOf(ab(a)) - tierOf(ab(b))) || ((+a.formationPlace || 0) - (+b.formationPlace || 0)) })
+  var f = String(t.formation || "").split("-").map(Number).filter(function(n){ return n > 0 }), lines = []
+  if (f.length && f.reduce(function(a, b){ return a + b }, 0) === out.length){ var i = 0; f.forEach(function(n){ lines.push(out.slice(i, i + n)); i += n }) }
+  else { var by = {}; out.forEach(function(p){ var k = tierOf(ab(p)); (by[k] = by[k] || []).push(p) }); Object.keys(by).sort().forEach(function(k){ lines.push(by[k]) }) }
+  lines.forEach(function(l){ l.sort(function(a, b){ return (sideOf(ab(a)) - sideOf(ab(b))) || ((+a.formationPlace || 0) - (+b.formationPlace || 0)) }) })
+  return [gk.slice(0, 1)].concat(lines)
+}
+function statN(p, n){ var s = (p.stats || []).filter(function(x){ return x.name === n })[0]; return s ? +s.value || 0 : 0 }
+function lineupH(sum, col, sel){
+  var ro = (sum.rosters || []).slice().sort(function(a){ return a.homeAway === "home" ? -1 : 1 })
+  if (ro.length < 2 || !ro[0].roster || !ro[0].roster.some(function(p){ return p.starter })) return '<div class="empty">Ingen uppställning än</div>'
+  var subMin = {}, subFor = {}
+  ;(sum.keyEvents || []).forEach(function(e){ if (e.type && e.type.type === "substitution"){ var ps = e.participants || [], m = (e.clock && e.clock.displayValue) || ""; if (ps[0] && ps[0].athlete){ subMin[ps[0].athlete.id + "i"] = m; if (ps[1] && ps[1].athlete) subFor[ps[0].athlete.id] = nm(ps[1].athlete) } if (ps[1] && ps[1].athlete) subMin[ps[1].athlete.id + "o"] = m } })
+  var lines = '<svg class="ln" viewBox="0 0 68 105" preserveAspectRatio="none"><g fill="none" stroke="var(--pl)" stroke-width="1" vector-effect="non-scaling-stroke">' +
+    '<line x1="0" y1="52.5" x2="68" y2="52.5" vector-effect="non-scaling-stroke"/><circle cx="34" cy="52.5" r="9.15" vector-effect="non-scaling-stroke"/>' +
+    '<path d="M13.84 0v16.5h40.32V0M24.84 0v5.5h18.32V0M13.84 105V88.5h40.32V105M24.84 105V99.5h18.32V105" vector-effect="non-scaling-stroke"/></g></svg>'
+  var h = ""
+  ro.forEach(function(t, ti){
+    var home = ti === 0, c = col[t.team.displayName] || "var(--sub)", ls = linesOf(t), n = ls.length
+    ls.forEach(function(l, k){
+      // Målvakten närmast egen mållinje, anfallarna närmast mittlinjen
+      var y = n > 1 ? 6 + (44 - 6) * k / (n - 1) : 6
+      if (home) y = 100 - y
+      l.forEach(function(p, i){
+        var x = 10 + 80 * (i + 0.5) / l.length
+        if (!home) x = 100 - x
+        var id = String(p.athlete.id), g = statN(p, "totalGoals"), yc = statN(p, "yellowCards"), rc = statN(p, "redCards")
+        var img = p.athlete.headshot && p.athlete.headshot.href
+        var b = ""
+        if (g) b += '<span class="bd g">' + icBall("var(--fg)").replace('class="ic"', 'class="ic" style="width:14px;height:14px;background:var(--bg);border-radius:50%"') + '</span>'
+        if (rc || yc) b += '<i class="bd c" style="background:' + (rc ? "var(--red)" : "var(--yellow)") + '"></i>'
+        if (p.subbedOut) b += '<span class="bd o">' + icOut().replace('class="ic"', 'class="ic" style="width:14px;height:14px"') + '</span>'
+        h += '<button class="pl' + (sel && sel !== id ? " dim" : "") + '" data-pl="' + escH(id) + '" data-pn="' + escH(nm(p.athlete)) + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%">' +
+          '<span class="ph" style="--tc:' + c + '">' + escH(p.jersey || "") + (img ? '<img alt="" src="' + escH(img) + '" onerror="this.remove()">' : "") + b + '</span>' +
+          '<span class="nm">' + escH(nm(p.athlete)) + '</span></button>'
+      })
+    })
+  })
+  var top = ro[1], bot = ro[0]
+  var out = '<div class="lteam"><span>' + escH(top.team.displayName) + '</span><span>' + escH(top.formation || "") + '</span></div>' +
+    '<div class="lp">' + lines + h + '</div>' +
+    '<div class="lteam"><span>' + escH(bot.team.displayName) + '</span><span>' + escH(bot.formation || "") + '</span></div>'
+  // Inbytta spelare
+  var inn = []
+  ro.forEach(function(t){ (t.roster || []).forEach(function(p){ if (!p.starter && p.subbedIn) inn.push({ p: p, team: t.team.displayName }) }) })
+  if (inn.length){
+    inn.sort(function(a, b){ return minOf(subMin[a.p.athlete.id + "i"]) - minOf(subMin[b.p.athlete.id + "i"]) })
+    out += '<div class="sec">Inbytta</div>' + inn.map(function(o){
+      var id = String(o.p.athlete.id)
+      return '<button class="bench" data-pl="' + escH(id) + '" data-pn="' + escH(nm(o.p.athlete)) + '">' + icIn() + '<span class="n"><span>' + escH(nm(o.p.athlete)) + '</span><small>' + escH(subFor[o.p.athlete.id] ? "för " + subFor[o.p.athlete.id] + ", " : "") + escH(o.team) + '</small></span><span class="m">' + escH(subMin[id + "i"] || "") + '</span></button>'
+    }).join("")
+  }
+  return out
+}
+// Målskyttar under resultatet, per lag
+function scorersH(sum, H){
+  var by = { h: {}, a: {} }, ord = { h: [], a: [] }
+  ;(sum.keyEvents || []).forEach(function(e){
+    var t = (e.type && e.type.type) || ""; if (!isGoalType(t)) return
+    var s = e.team && e.team.displayName === H ? "h" : "a", a = e.participants && e.participants[0] && e.participants[0].athlete, n = nm(a) + (/own goal/i.test(e.text || "") ? " (sj)" : "")
+    if (!by[s][n]){ by[s][n] = []; ord[s].push(n) }
+    by[s][n].push((e.clock && e.clock.displayValue) || "")
+  })
+  if (!ord.h.length && !ord.a.length) return ""
+  function col(s){ return ord[s].map(function(n){ return '<span>' + escH(n) + " " + escH(by[s][n].join(", ")) + '</span>' }).join("") }
+  return '<div class="scs"><div>' + col("h") + '</div><div>' + col("a") + '</div></div>'
 }
 function matchH(sum, S){
   var tm = teamsOf(sum); if (!tm) return '<div class="empty">Ingen matchdata än</div>'
   var state = tm.st.type.state, live = state === "in", pre = state === "pre", post = state === "post"
   var H = tm.h.team.displayName, A = tm.a.team.displayName, hid = String(tm.h.team.id), aid = String(tm.a.team.id)
   NAMES[hid] = H; NAMES[aid] = A
-  var hs = +tm.h.score, as = +tm.a.score
-  function trow(c, lo){ return '<button class="mt' + (lo ? " lo" : "") + '" data-team="' + escH(c.team.id) + '" data-lg="' + escH(sum.__lg) + '">' + crest(c.team.id) + '<span class="n">' + escH(c.team.displayName) + '</span><span class="s">' + (pre ? "" : escH(c.score)) + '</span></button>' }
-  var when = pre ? (sameDay(sum.__t) ? "I dag " : dateS(sum.__t) + " ") + timeS(sum.__t) : minuteOf(tm.st)
-  var h = '<div class="mh"><div class="ms">' + (live ? '<i class="live"></i>' : "") + escH(comp(sum.__lg).n) + ', ' + escH(when) + '</div>' + trow(tm.h, post && hs < as) + trow(tm.a, post && as < hs) + '</div>'
   var col = {}; col[H] = tcol(tm.h.team); col[A] = tcol(tm.a.team)
-  if (pre) return h + lineupH(sum, col, H, "")
+  function team(c){ return '<button class="tm" data-team="' + escH(c.team.id) + '" data-lg="' + escH(sum.__lg) + '">' + crest(c.team.id) + '<span class="n">' + escH(c.team.shortDisplayName || c.team.displayName) + '</span></button>' }
+  var when = pre ? (sameDay(sum.__t) ? "I dag " : dateS(sum.__t) + " ") + timeS(sum.__t) : minuteOf(tm.st)
+  var h = '<div class="mcomp">' + escH(comp(sum.__lg).n) + '</div><div class="mh">' + team(tm.h) +
+    '<div class="sc"><span class="s">' + (pre ? timeS(sum.__t) : escH(tm.h.score) + "–" + escH(tm.a.score)) + '</span><span class="w">' + (live ? '<i class="live"></i>' : "") + escH(pre ? (sameDay(sum.__t) ? "I dag" : dateS(sum.__t)) : when) + '</span></div>' + team(tm.a) + '</div>' + scorersH(sum, H)
+  var tabs = pre ? [["l", "Uppställning"]] : [["o", "Översikt"], ["s", "Skott"], ["l", "Uppställning"]]
+  if (!tabs.some(function(t){ return t[0] === S.tab })) S.tab = tabs[0][0]
+  h += '<div class="tabs">' + tabs.map(function(t){ return '<button data-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on"' : "") + '>' + t[1] + '</button>' }).join("") + '</div>'
+  if (S.tab === "l") return h + lineupH(sum, col, S.pl)
+
   var sh = shotsOf(sum), core = sum.__core
   var ch = core && core[hid] && core[hid].t, ca = core && core[aid] && core[aid].t
   var real = !!(ch && ca && ch.expectedGoals != null && ca.expectedGoals != null)
-  // Varje spelares skott skalas så att de summerar till spelarens riktiga xG
   if (core){
     var px = {}; [hid, aid].forEach(function(id){ var c = core[id]; if (c) for (var k in c.px) px[k] = c.px[k] })
     var ms = {}; sh.forEach(function(x){ ms[x.pid] = (ms[x.pid] || 0) + x.xg })
     sh.forEach(function(x){ if (x.pid in px && ms[x.pid] > 0) x.xg = x.xg * px[x.pid] / ms[x.pid] })
   }
-  sh.forEach(function(x, i){ x.i = i }); S.shots = sh
+  sh.forEach(function(x, i){ x.i = i })
   var xh = 0, xa = 0
   sh.forEach(function(s){ if (s.team === H) xh += s.xg; else xa += s.xg })
   if (real){ xh = ch.expectedGoals; xa = ca.expectedGoals }
   var est = real ? "" : "≈ "
-  var hit = S.sel >= 0 ? function(x){ return x.i === S.sel } : S.pl ? function(x){ return x.pid === S.pl } : null
-  // Detaljraden: det markerade skottet, eller den markerade spelarens alla skott
-  var det = ""
-  if (S.sel >= 0 && sh[S.sel]){ var x = sh[S.sel]; det = sym(x.k, x.xg, col[x.team]) + '<span class="w"><span class="n">' + escH(x.who) + '</span><s>' + escH(x.m) + ', ' + WORD[x.k] + '</s></span><span class="x">' + est + nf(x.xg, 2) + ' xG</span>' }
-  else if (S.pl){
-    var mine = sh.filter(hit), tx = mine.reduce(function(a, x){ return a + x.xg }, 0), g = mine.filter(function(x){ return x.k === "goal" }).length
-    var nm = S.plName || (mine[0] && mine[0].who) || ""
-    det = '<span class="w"><span class="n">' + escH(nm) + '</span><s>' + mine.length + (mine.length === 1 ? " skott" : " skott") + (g ? ", " + g + (g === 1 ? " mål" : " mål") : "") + '</s></span><span class="x">' + est + nf(tx, 2) + ' xG</span>'
-  }
-  var end = live ? minOf(tm.st.displayClock) : 0
-  h += chancesH(sh, H, col, hit, end) + '<div class="det">' + det + '</div>'
   function row(lab, a, b, va, vb){ var t = va + vb, p = t ? va / t : 0.5
     return '<div class="ks"><div class="kv"><span>' + a + '</span><span>' + lab + '</span><span>' + b + '</span></div><div class="kb">' +
       '<i style="width:' + Math.round(p * 100) + '%;background:' + (va > vb ? col[H] : "var(--pl)") + '"></i><i style="background:' + (vb > va ? col[A] : "var(--pl)") + '"></i></div></div>' }
+  var xgRow = row("xG", est + nf(xh, 2), est + nf(xa, 2), xh, xa)
+
+  if (S.tab === "s"){
+    var hit = S.sel >= 0 ? function(x){ return x.i === S.sel } : S.pl ? function(x){ return x.pid === S.pl } : null
+    var det = ""
+    if (S.sel >= 0 && sh[S.sel]){ var x = sh[S.sel]; det = sym(x.k, x.xg, col[x.team]) + '<span class="w"><span class="n">' + escH(x.who) + '</span><s>' + escH(x.m) + ', ' + WORD[x.k] + '</s></span><span class="x">' + est + nf(x.xg, 2) + ' xG</span>' }
+    else if (S.pl){
+      var mine = sh.filter(hit), tx = mine.reduce(function(a, x){ return a + x.xg }, 0), g = mine.filter(function(x){ return x.k === "goal" }).length
+      det = '<span class="w"><span class="n">' + escH(S.plName) + '</span><s>' + mine.length + " skott" + (g ? ", " + g + " mål" : "") + '</s></span><span class="x">' + est + nf(tx, 2) + ' xG</span>'
+    }
+    function k(kind, label){ return '<span><svg viewBox="0 0 20 20">' + symSvg(10, 10, 7, kind, "var(--sub)", 1.6) + '</svg>' + label + '</span>' }
+    return h + '<div class="lgap"></div>' + xgRow + (sh.length ? pitchH(sh, H, col, hit, S.sel) + '<div class="det">' + det + '</div>' +
+      '<div class="key">' + k("goal", "Mål") + k("on", "Räddad") + k("post", "Stolpe") + k("blk", "Blockerad") + k("off", "Utanför") + '</div>' : '<div class="empty">Inga skott än</div>')
+  }
+  // Översikt: händelserna, sedan statistiken
   var bx = sum.boxscore && sum.boxscore.teams, sw = bx && bx[0] && bx[0].team && bx[0].team.displayName !== H
   function st(n){ var x = statOf(sum, n, 0), y = statOf(sum, n, 1); return sw ? [y, x] : [x, y] }
-  var sht = st("totalShots"), son = st("shotsOnTarget"), pos = st("possessionPct")
-  h += '<div class="lgap"></div>' + row("xG", est + nf(xh, 2), est + nf(xa, 2), xh, xa) + row("Skott", sht[0], sht[1], sht[0], sht[1]) + row("Skott på mål", son[0], son[1], son[0], son[1])
+  var sht = st("totalShots"), son = st("shotsOnTarget"), pos = st("possessionPct"), cor = st("wonCorners"), fo = st("foulsCommitted")
+  h += eventsH(sum, H) + '<div class="sec">Statistik</div>' + xgRow + row("Skott", sht[0], sht[1], sht[0], sht[1]) + row("Skott på mål", son[0], son[1], son[0], son[1])
   if (real && ch.bigChanceMissed != null) h += row("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed)
-  h += row("Bollinnehav", Math.round(pos[0]), Math.round(pos[1]), pos[0], pos[1])
-  if (sh.length) h += '<div class="sec">Skott</div>' + pitchH(sh, H, col, hit, S.sel)
-  h += eventsH(sum, H, col)
-  h += lineupH(sum, col, H, S.pl)
+  h += row("Bollinnehav", Math.round(pos[0]) + "%", Math.round(pos[1]) + "%", pos[0], pos[1])
+  if (cor[0] + cor[1]) h += row("Hörnor", cor[0], cor[1], cor[0], cor[1])
+  if (fo[0] + fo[1]) h += row("Frisparkar mot", fo[0], fo[1], fo[0], fo[1])
   return h
 }
 function openMatch(m){
   if (!m) return
-  var v = pushView(), S = { sel: -1, pl: "", plName: "", shots: [] }
+  var v = pushView(), S = { tab: "o", sel: -1, pl: "", plName: "" }
   function paint(){ var y = v.scrollTop; v.innerHTML = matchH(v.__sum, S); v.scrollTop = y }
   function load(){
     return jget(ESPN + m.lg + "/summary?event=" + m.id).then(function(sum){
@@ -602,22 +712,18 @@ function openMatch(m){
   v.__refresh = function(){ m.__coreT = 0; return load() }
   var poll = setInterval(function(){ var tm = v.__sum && teamsOf(v.__sum); if (!document.hidden && tm && tm.st.type.state !== "post") load() }, 20000)
   v.__stop = function(){ clearInterval(poll) }
-  // Tryck på en chans: den markeras på tidslinjen och kartan. Tryck på en spelare: hans chanser.
   v.addEventListener("click", function(e){
     if (!v.__sum) return
-    var b = e.target.closest("[data-si]")
+    var b = e.target.closest("[data-tab]")
+    if (b){ if (S.tab !== b.dataset.tab){ S.tab = b.dataset.tab; S.sel = -1; S.pl = ""; haptic(); paint() } return }
+    // Tryck på en chans: den markeras. Tryck igen: alla syns.
+    b = e.target.closest("[data-si]")
     if (b){ var i = +b.getAttribute("data-si"); S.pl = ""; S.sel = S.sel === i ? -1 : i; haptic(); paint(); return }
+    // Tryck på en spelare: till Skott, med bara hans chanser
     b = e.target.closest("[data-pl]")
-    if (b){
-      var id = b.dataset.pl
-      S.sel = -1; S.pl = S.pl === id ? "" : id; S.plName = b.querySelector(".n") ? b.querySelector(".n").textContent : ""
-      haptic(); paint()
-      // Upp till tidslinjen så man ser spelarens chanser
-      if (S.pl){ var c = v.querySelector(".chs"); if (c) v.scrollTo({ top: Math.max(0, c.offsetTop - pad(v) - 8), behavior: "smooth" }) }
-    }
+    if (b){ S.sel = -1; S.pl = b.dataset.pl; S.plName = b.dataset.pn || ""; S.tab = "s"; haptic(); paint(); v.scrollTo({ top: 0, behavior: "smooth" }) }
   })
 }
-
 // ---------- Hämta och rita ----------
 var LOADED = 0
 function refreshHome(){
