@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="sv"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Football">
+<meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+<title>Football</title>
+<style>
+:root{color-scheme:light dark;--bg:#080808;--fg:#f5f5f3;--sub:rgba(255,255,255,.55);--line:#161616;--glass:rgba(34,34,34,.82);--on:rgba(255,255,255,.12);--edge:#222;--panel:#0d0d0d;--pl:#262626;--serif:ui-serif,"New York",Charter,Georgia,serif}
+@media (prefers-color-scheme: light){:root{--bg:#fafaf8;--fg:#0c0c0c;--sub:rgba(0,0,0,.5);--line:#e8e8e6;--glass:rgba(240,240,237,.86);--on:rgba(0,0,0,.07);--edge:#dadad8;--panel:#fff;--pl:#dcdcda}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;min-height:100lvh;background:var(--bg);color:var(--fg);font-family:var(--serif);font-variant-numeric:tabular-nums lining-nums;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+
+/* Sidor */
+.view{position:fixed;left:0;right:0;top:0;height:100lvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 120px);background:var(--bg);transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s cubic-bezier(.2,.8,.2,1);will-change:transform;touch-action:pan-y}
+.view.sub{padding-top:calc(env(safe-area-inset-top) + 66px)}
+.view.side{visibility:hidden}
+.view.side.peek{visibility:visible}
+.view.off{transform:translateX(100%)}
+.view.under{transform:translateX(-28%);opacity:.35}
+.view.drag{transition:none}
+.view.spring{transition:transform .55s cubic-bezier(.34,1.45,.64,1) !important}
+
+/* Statusraden: tonas, tryck för att komma till toppen */
+#sb{position:fixed;left:0;right:0;top:0;height:max(20px,env(safe-area-inset-top));z-index:7;background:var(--bg);opacity:.86;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top{position:fixed;left:0;right:0;top:0;z-index:6;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 14px);transform:translateY(-100%);transition:transform .25s}
+.top.on{transform:none}
+.bar{position:relative;height:44px}
+.back{position:absolute;left:12px;top:0;width:44px;height:44px}
+.back::before{content:"";position:absolute;left:10px;top:16px;width:11px;height:11px;border-left:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);transform:rotate(45deg)}
+
+/* Menyn: krymper när man scrollar nedåt, växer när man scrollar upp eller trycker */
+#nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5;display:flex;padding:5px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--edge),0 8px 30px rgba(0,0,0,.12);transform:translateX(-50%);transform-origin:50% 100%;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+#nav button{font-size:15px;line-height:20px;color:var(--sub);padding:10px 18px;border-radius:999px;max-width:140px;overflow:hidden;white-space:nowrap;transition:max-width .42s cubic-bezier(.2,.8,.2,1),padding .42s cubic-bezier(.2,.8,.2,1),opacity .3s,color .2s,background .2s}
+#nav button.on{color:var(--fg);background:var(--on)}
+#nav.mini{transform:translateX(-50%) scale(.84)}
+#nav.mini button:not(.on){max-width:0;padding-left:0;padding-right:0;opacity:0}
+
+/* Listor */
+.day{font-size:22px;line-height:1.2;margin:36px 0 4px}
+.view>.day:first-child,.view>.sec:first-child{margin-top:0}
+.sec{font-size:15px;color:var(--sub);margin:24px 0 8px}
+.day+.sec{margin-top:12px}
+.mrow{display:flex;align-items:flex-start;gap:16px;width:100%;padding:14px 0;border-top:1px solid var(--line)}
+.mm{width:64px;flex:none;font-size:15px;line-height:1.55;color:var(--sub);white-space:nowrap}
+.tt{flex:1;min-width:0}
+.tr{display:flex;justify-content:space-between;gap:16px;font-size:17px;line-height:1.4}
+.tr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr.lo{color:var(--sub)}
+.td{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 10px 1px 0;vertical-align:middle}
+.tr.lo .td{opacity:.45}
+.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:#3cb55e;margin-right:6px;vertical-align:2px;animation:lv 2.4s ease-in-out infinite}
+@keyframes lv{50%{opacity:.35}}
+.empty{font-size:15px;color:var(--sub);text-align:center;padding:40px 0}
+.ld{position:relative;width:24px;height:24px;margin:96px auto}
+.ld::before,.ld::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--fg);animation:orb 1.1s linear infinite}
+.ld::after{animation-delay:-.55s}
+@keyframes orb{from{transform:rotate(0) translateX(6px)}to{transform:rotate(360deg) translateX(6px)}}
+
+/* Tabeller */
+.trw{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.3}
+.trw.cut{border-top-color:var(--sub)}
+.trw.hd{border-top:0;padding:0 0 6px;font-size:15px;color:var(--sub)}
+.trw .r{width:22px;flex:none;color:var(--sub);text-align:right}
+.trw .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trw .c{width:30px;flex:none;text-align:right}
+.trw .c.g{width:38px;color:var(--sub)}
+.trw .c.p{width:30px}
+.trw.me .n,.trw.me .p{font-weight:600}
+
+/* Matchen */
+.mh{padding:0 0 20px}
+.ms{display:flex;align-items:center;font-size:15px;color:var(--sub);margin-bottom:14px}
+.mt{display:flex;align-items:center;gap:10px;padding:6px 0}
+.mt .n{flex:1;min-width:0;font-size:22px;line-height:1.2}
+.mt .s{font-size:22px;line-height:1.2}
+.mt.lo{color:var(--sub)}
+.cr{width:30px;height:30px;object-fit:contain;flex:none;filter:url(#duoL)}
+@media (prefers-color-scheme: dark){.cr{filter:url(#duoD)}}
+.race{display:block;width:100%;margin:8px 0 4px}
+.ks{padding:12px 0}
+.ks .kv{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+.ks .kv span:nth-child(2){font-size:15px;color:var(--sub)}
+.ks .kb{display:flex;gap:3px;margin-top:8px}
+.ks .kb i{height:3px}
+.ks .kb i:last-child{flex:1}
+.pitch{display:block;width:100%;margin-top:4px}
+.chr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0}
+.chr.dim{color:var(--sub)}
+.chr .x{flex:none;width:40px;font-size:15px;color:var(--sub)}
+.chr .w{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.chr .w .n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.chr .w s{flex:none;text-decoration:none;font-size:15px;color:var(--sub)}
+.chr .m{flex:none;font-size:15px;color:var(--sub);text-align:right}
+.sy{width:20px;height:20px;flex:none}
+.sym{width:20px;height:20px;display:block;overflow:visible}
+
+/* Dra ner för att uppdatera */
+#pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 34px);z-index:4;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--fg);opacity:0}
+#pull.armed{transform:scale(1.8);transition:transform .18s cubic-bezier(.34,1.8,.64,1)}
+#pull.pop{opacity:0 !important;transform:scale(3.2);transition:transform .3s ease-out,opacity .3s ease-out}
+
+/* Notis när en stor match börjar */
+#note{position:fixed;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 20px);z-index:8;background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.14);opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#note.on{opacity:1;transform:none;pointer-events:auto}
+#note .nt{display:flex;align-items:center;font-size:15px;color:var(--sub)}
+#note .nn{font-size:17px;margin-top:4px}
+#hap{position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;pointer-events:none}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="duoL" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".047 .047 .98 .98"/><feFuncG type="table" tableValues=".047 .047 .98 .98"/><feFuncB type="table" tableValues=".047 .047 .973 .973"/></feComponentTransfer></filter>
+<filter id="duoD" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".031 .031 .961 .961"/><feFuncG type="table" tableValues=".031 .031 .961 .961"/><feFuncB type="table" tableValues=".031 .031 .953 .953"/></feComponentTransfer></filter>
+</defs></svg>
+<label id="hap" aria-hidden="true"><input type="checkbox" switch></label>
+<div id="views"></div>
+<div class="top"><div class="bar"><button class="back" id="back" aria-label="Tillbaka"></button></div></div>
+<div id="sb"></div>
+<div id="pull"></div>
+<div id="note"></div>
+<nav id="nav"><button data-tab="0" class="on">Matcher</button><button data-tab="1">Tabeller</button><button data-tab="2">Arsenal</button></nav>
+<script>
+var $ = function(id){ return document.getElementById(id) }
+function escH(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] }) }
+function jget(u){ return fetch(u, { cache: "no-store" }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json() }) }
+function swrGet(k){ try { var x = localStorage.getItem("fb:" + k); return x ? JSON.parse(x) : null } catch (e) { return null } }
+function swrSet(k, d){ try { localStorage.setItem("fb:" + k, JSON.stringify(d)) } catch (e) {} }
+function nf(x, d){ return x.toFixed(d).replace(".", ",") }
+
+// ---------- Data: ESPN ----------
+var ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/"
+var STAND = "https://site.api.espn.com/apis/v2/sports/soccer/"
+var CORE = "https://sports.core.api.espn.com/v2/sports/soccer/leagues/"
+var ARS = "359", KFF = "3052"
+// Din ordning: Arsenal först, sedan turneringarna så här
+var COMPS = [
+  { lg: "eng.1", n: "Premier League", s: "PL" },
+  { lg: "uefa.champions", n: "Champions League", s: "CL" },
+  { lg: "eng.fa", n: "FA Cup", s: "FA Cup" },
+  { lg: "eng.league_cup", n: "Carabao Cup", s: "Carabao" },
+  { lg: "uefa.nations", n: "Nations League", s: "NL" },
+  { lg: "swe.1", n: "Allsvenskan", s: "Allsv" }
+]
+var TABLES = ["eng.1", "uefa.champions", "swe.1"]
+var ARSL = ["eng.1", "uefa.champions", "eng.fa", "eng.league_cup"]
+function comp(lg){ return COMPS.filter(function(c){ return c.lg === lg })[0] || { lg: lg, n: lg, s: lg } }
+function prio(lg){ for (var i = 0; i < COMPS.length; i++) if (COMPS[i].lg === lg) return i; return 99 }
+
+var DAY = 864e5
+function ymd(t){ var d = new Date(t); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") }
+function dayKey(t){ return new Date(t).toDateString() }
+function sameDay(t){ return dayKey(t) === dayKey(Date.now()) }
+function dateS(t){ return new Date(t).toLocaleDateString("sv-SE", { day: "numeric", month: "short" }).replace(".", "") }
+function timeS(t){ return new Date(t).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" }).replace(":", ".") }
+function dayS(t){
+  var k = dayKey(t)
+  if (k === dayKey(Date.now())) return "I dag"
+  if (k === dayKey(Date.now() - DAY)) return "I går"
+  if (k === dayKey(Date.now() + DAY)) return "I morgon"
+  var s = new Date(t).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+// Lagfärger: sparas i telefonen så att tabellerna också får dem
+var TC = swrGet("tc") || {}
+var DARK = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches
+function lum(h){ var n = parseInt(h, 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 }
+function hex(c){ c = (c || "").replace("#", ""); return /^[0-9a-f]{6}$/i.test(c) ? c : "" }
+function soften(c){
+  var n = parseInt(c, 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0
+  if (d){ s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360 }
+  if (h > 35 && h < 75) h -= 10
+  return "hsl(" + Math.round(h) + "," + Math.round(s * 100) + "%," + Math.round(Math.min(l, 0.46) * 100) + "%)"
+}
+function tcol(team){
+  var id = team && String(team.id), k = id && TC[id]
+  var c = hex(team && team.color) || hex(k && k[0]), a = hex(team && team.alternateColor) || hex(k && k[1])
+  if (!c) return "var(--sub)"
+  var L = lum(c)
+  if (DARK) return "#" + (L < 0.12 && a ? a : c)
+  if (L > 0.88 && a && lum(a) < 0.7) return "#" + a
+  return L > 0.6 ? soften(c) : "#" + c
+}
+function crest(team){
+  var id = team && team.id; if (!id) return ""
+  var l = "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png", d = "https://a.espncdn.com/i/teamlogos/soccer/500-dark/" + id + ".png"
+  return '<img class="cr" alt="" src="' + (DARK ? d : l) + '" data-l="' + l + '" onerror="if(this.src!=this.dataset.l)this.src=this.dataset.l;else this.remove()">'
+}
+
+function ev2m(e, lg){
+  var c = e.competitions[0], st = c.status || e.status, cs = c.competitors.slice().sort(function(x){ return x.homeAway === "home" ? -1 : 1 })
+  cs.forEach(function(x){
+    if (x.score && typeof x.score === "object") x.score = x.score.displayValue != null ? x.score.displayValue : String(x.score.value)
+    if (x.team && x.team.color && !TC[x.team.id]) TC[x.team.id] = [x.team.color, x.team.alternateColor || ""]
+  })
+  return { id: e.id, lg: lg, t: new Date(e.date).getTime(), state: st.type.state, st: st, h: cs[0], a: cs[1] }
+}
+function isArs(m){ return m.h.team.id === ARS || m.a.team.id === ARS }
+function isMine(m){ return isArs(m) || m.h.team.id === KFF || m.a.team.id === KFF }
+function minuteOf(st){
+  var ty = (st && st.type) || {}
+  if (ty.state === "post") return "Slut"
+  return ty.shortDetail === "HT" ? "Halvtid" : (st.displayClock || ty.shortDetail || "")
+}
+
+// En vecka i taget: från i går och sex dagar framåt. Går inte det: turneringens aktuella omgång plus i dag.
+function loadComp(lg){
+  var from = Date.now() - DAY, to = Date.now() + 6 * DAY
+  return jget(ESPN + lg + "/scoreboard?dates=" + ymd(from) + "-" + ymd(to) + "&limit=300").then(function(j){ return j.events || [] }).catch(function(){ return null })
+    .then(function(ev){
+      if (ev) return ev
+      return Promise.all([jget(ESPN + lg + "/scoreboard").catch(function(){ return {} }), jget(ESPN + lg + "/scoreboard?dates=" + ymd(Date.now())).catch(function(){ return {} })])
+        .then(function(r){ return (r[0].events || []).concat(r[1].events || []) })
+    })
+    .then(function(ev){
+      var a = new Date(from); a.setHours(0, 0, 0, 0)
+      return ev.map(function(e){ return ev2m(e, lg) }).filter(function(m){ return m.t >= a.getTime() && m.t < to + DAY })
+    })
+}
+var MATCHES = null, SEASON = null, TABS = null, MBYID = {}
+function loadMatches(){
+  return Promise.all(COMPS.map(function(c){ return loadComp(c.lg) })).then(function(r){
+    var seen = {}, all = []
+    r.forEach(function(l){ l.forEach(function(m){ var k = m.lg + ":" + m.id; if (!seen[k]){ seen[k] = 1; all.push(m) } }) })
+    if (!all.length && MATCHES) return MATCHES
+    MATCHES = all; swrSet("m", all); swrSet("tc", TC)
+    return all
+  })
+}
+function loadSeason(){
+  return Promise.all(ARSL.map(function(lg){
+    return Promise.all([jget(ESPN + lg + "/teams/" + ARS + "/schedule").catch(function(){ return {} }), jget(ESPN + lg + "/teams/" + ARS + "/schedule?fixture=true").catch(function(){ return {} })])
+      .then(function(r){ return (r[0].events || []).concat(r[1].events || []).map(function(e){ return ev2m(e, lg) }) })
+  })).then(function(r){
+    var seen = {}, all = [].concat.apply([], r).filter(function(m){ if (seen[m.id]) return false; seen[m.id] = 1; return true }).sort(function(a, b){ return a.t - b.t })
+    if (!all.length && SEASON) return SEASON
+    SEASON = all; swrSet("s", all); swrSet("tc", TC)
+    return all
+  })
+}
+function statV(e, n){ var s = (e.stats || []).filter(function(x){ return x.name === n })[0]; return s ? s : {} }
+function loadTables(){
+  return Promise.all(TABLES.map(function(lg){
+    return jget(STAND + lg + "/standings").then(function(j){
+      var kids = j.children && j.children.length ? j.children : [j]
+      return kids.map(function(k){
+        var en = ((k.standings && k.standings.entries) || []).map(function(e){
+          return { id: String(e.team.id), n: e.team.displayName, r: +statV(e, "rank").value || 0, gp: statV(e, "gamesPlayed").displayValue || "0", gd: statV(e, "pointDifferential").displayValue || "0", p: statV(e, "points").displayValue || "0", note: (e.note && e.note.description) || "" }
+        }).sort(function(a, b){ return a.r - b.r })
+        return { lg: lg, n: kids.length > 1 ? k.name || comp(lg).n : comp(lg).n, list: en }
+      })
+    }).catch(function(){ return [] })
+  })).then(function(r){
+    var all = [].concat.apply([], r).filter(function(t){ return t.list.length })
+    if (!all.length && TABS) return TABS
+    TABS = all; swrSet("t", all)
+    return all
+  })
+}
+
+// ---------- Rader ----------
+function rowH(m, opt){
+  MBYID[m.lg + ":" + m.id] = m
+  var post = m.state === "post", pre = m.state === "pre", hs = +m.h.score, as = +m.a.score
+  var loH = post && hs < as, loA = post && as < hs
+  var when
+  if (m.state === "in") when = '<i class="live"></i>' + escH(minuteOf(m.st))
+  else if (opt && opt.date) when = escH(dateS(m.t)) + "<br>" + (pre ? timeS(m.t) : escH(comp(m.lg).s))
+  else when = pre ? timeS(m.t) : "Slut"
+  if (opt && opt.date && pre) when = escH(dateS(m.t)) + "<br>" + timeS(m.t)
+  function side(c, lo){ return '<span class="tr' + (lo ? " lo" : "") + '"><span><i class="td" style="background:' + tcol(c.team) + '"></i>' + escH(c.team.displayName) + '</span><span>' + (pre ? "" : escH(c.score)) + '</span></span>' }
+  return '<button class="mrow" data-mi="' + escH(m.lg + ":" + m.id) + '"><span class="mm">' + when + '</span><span class="tt">' + side(m.h, loH) + side(m.a, loA) + '</span></button>'
+}
+
+// Matcher: dag för dag. Inom dagen dina turneringar i ordning, Arsenal och Kalmar först.
+function matchesH(){
+  if (!MATCHES) return '<div class="ld"></div>'
+  if (!MATCHES.length) return '<div class="empty">Inga matcher</div>'
+  var days = {}
+  MATCHES.forEach(function(m){ var k = dayKey(m.t); (days[k] = days[k] || []).push(m) })
+  var keys = Object.keys(days).sort(function(a, b){ return new Date(a) - new Date(b) })
+  return keys.map(function(k){
+    var list = days[k], by = {}
+    list.forEach(function(m){ (by[m.lg] = by[m.lg] || []).push(m) })
+    var lgs = Object.keys(by).sort(function(a, b){
+      var am = by[a].some(isArs) ? -1 : 0, bm = by[b].some(isArs) ? -1 : 0
+      return (am - bm) || (prio(a) - prio(b))
+    })
+    var t = list[0].t
+    return '<div class="day"' + (sameDay(t) ? ' data-today="1"' : "") + '>' + escH(dayS(t)) + '</div>' + lgs.map(function(lg){
+      var l = by[lg].sort(function(x, y){ return (isMine(y) - isMine(x)) || (x.t - y.t) })
+      return '<div class="sec">' + escH(comp(lg).n) + '</div>' + l.map(function(m){ return rowH(m) }).join("")
+    }).join("")
+  }).join("")
+}
+function tablesH(){
+  if (!TABS) return '<div class="ld"></div>'
+  if (!TABS.length) return '<div class="empty">Inga tabeller</div>'
+  return TABS.map(function(t){
+    return '<div class="sec">' + escH(t.n) + '</div><div class="trw hd"><span class="r"></span><span class="n"></span><span class="c">S</span><span class="c g">+/-</span><span class="c p">P</span></div>' +
+      t.list.map(function(e, i){
+        var cut = i > 0 && e.note !== t.list[i - 1].note
+        var me = e.id === ARS || e.id === KFF
+        return '<div class="trw' + (cut ? " cut" : "") + (me ? " me" : "") + '"><span class="r">' + e.r + '</span><span class="n"><i class="td" style="background:' + tcol({ id: e.id }) + '"></i>' + escH(e.n) + '</span><span class="c">' + escH(e.gp) + '</span><span class="c g">' + escH(e.gd) + '</span><span class="c p">' + escH(e.p) + '</span></div>'
+      }).join("")
+  }).join("")
+}
+function seasonH(){
+  if (!SEASON) return '<div class="ld"></div>'
+  if (!SEASON.length) return '<div class="empty">Inga matcher</div>'
+  return SEASON.map(function(m){ return rowH(m, { date: true }) }).join("")
+}
+
+// ---------- Sidor och flikar ----------
+var ROOTS = [], TAB = 0, STACK = []
+function current(){ return STACK.length ? STACK[STACK.length - 1] : ROOTS[TAB] }
+function mkRoot(i){ var v = document.createElement("div"); v.className = "view" + (i ? " side" : ""); v.innerHTML = '<div class="ld"></div>'; $("views").appendChild(v); return v }
+for (var i = 0; i < 3; i++) ROOTS.push(mkRoot(i))
+var FIRST = [true, true, true]
+// Ritar om en flik men behåller var man är, utom första gången
+function draw(i){
+  var v = ROOTS[i], y = v.scrollTop
+  v.innerHTML = i === 0 ? matchesH() : i === 1 ? tablesH() : seasonH()
+  if (FIRST[i] && v.querySelector(".mrow, .trw")){
+    FIRST[i] = false
+    if (i === 0){ var d = v.querySelector("[data-today]"); v.scrollTop = d ? d.offsetTop - pad(v) : 0 }
+    else if (i === 2) seasonScroll(v)
+    else v.scrollTop = 0
+  } else v.scrollTop = y
+}
+function pad(v){ return parseFloat(getComputedStyle(v).paddingTop) || 0 }
+// Arsenal: öppnas vid senaste spelade matchen, så den och nästa syns direkt
+function seasonScroll(v){
+  if (!SEASON) return
+  var played = SEASON.filter(function(m){ return m.state !== "pre" }), last = played[played.length - 1]
+  var r = last && v.querySelector('[data-mi="' + last.lg + ":" + last.id + '"]')
+  v.scrollTop = r ? r.offsetTop - pad(v) - 8 : 0
+}
+function setTab(i, keepNav){
+  if (i === TAB) return
+  ROOTS[TAB].classList.add("side"); ROOTS[TAB].classList.remove("peek"); ROOTS[TAB].style.transform = ""
+  ROOTS[i].classList.remove("side", "peek", "drag"); ROOTS[i].style.transform = ""
+  TAB = i
+  document.querySelectorAll("#nav button").forEach(function(b, k){ b.classList.toggle("on", k === i) })
+  $("nav").classList.remove("mini")
+  haptic()
+}
+function pushView(html){
+  var v = document.createElement("div"); v.className = "view sub off"; v.innerHTML = html || '<div class="ld"></div>'
+  $("views").appendChild(v)
+  var under = current()
+  STACK.push(v)
+  v.offsetWidth
+  v.classList.remove("off"); under.classList.add("under")
+  setTop()
+  return v
+}
+function popView(){
+  if (!STACK.length) return
+  var v = STACK.pop(), under = current()
+  v.classList.remove("drag"); under.classList.remove("drag")
+  v.style.transform = ""; under.style.transform = ""; under.style.opacity = ""
+  v.classList.add("off"); under.classList.remove("under")
+  if (v.__stop) v.__stop()
+  setTimeout(function(){ v.remove() }, 400)
+  setTop()
+}
+function popAll(){ while (STACK.length) popView() }
+function setTop(){ document.querySelector(".top").classList.toggle("on", STACK.length > 0) }
+function toTop(){ current().scrollTo({ top: 0, behavior: "smooth" }); $("nav").classList.remove("mini") }
+
+// ---------- Matchen: en sida ----------
+// Reserv-xG när ESPN:s riktiga värden saknas: avstånd och vinkel mot målet
+function xg(p){
+  var t = (p.text || "").toLowerCase()
+  if (t.indexOf("penalty") >= 0 && t.indexOf("box") < 0) return 0.76
+  var X = p.fieldPositionX, Y = p.fieldPositionY
+  if (X == null || Y == null) return 0.05
+  var dx = (100 - X) * 1.05, dy = (Y - 50) * 0.68, d = Math.sqrt(dx * dx + dy * dy)
+  var a = Math.atan2(7.32 * dx, dx * dx + dy * dy - 13.4); if (a < 0) a += Math.PI
+  var z = -1.66 + 1.47 * a - 0.091 * d
+  if (t.indexOf("header") >= 0) z -= 0.9
+  return 1 / (1 + Math.exp(-z))
+}
+function minOf(s){ var n = String(s || "").match(/\d+/g); return n ? n.reduce(function(a, b){ return a + +b }, 0) : 0 }
+function shotsOf(sum){
+  var out = []
+  ;(sum.commentary || []).forEach(function(c){
+    var p = c.play; if (!p || !p.type) return
+    var ty = p.type.type
+    var k = ty === "goal" ? "goal" : ty === "shot-on-target" ? "on" : ty === "shot-off-target" ? "off" : ty === "shot-blocked" ? "blk" : ty === "shot-hit-woodwork" ? "post" : null
+    if (!k) return
+    if (k === "goal" && (p.text || "").toLowerCase().indexOf("own goal") >= 0) return
+    var at = p.participants && p.participants[0] && p.participants[0].athlete
+    var m = (p.clock && p.clock.displayValue) || ""
+    out.push({ m: m, min: minOf(m), k: k, who: at ? at.displayName : "", pid: at ? String(at.id) : "", team: p.team ? p.team.displayName : "", x: p.fieldPositionX, y: p.fieldPositionY, x2: p.fieldPosition2X, y2: p.fieldPosition2Y, xg: xg(p) })
+  })
+  return out
+}
+function teamsOf(sum){
+  var c = sum.header && sum.header.competitions && sum.header.competitions[0]
+  if (!c) return null
+  var cs = c.competitors.slice().sort(function(a){ return a.homeAway === "home" ? -1 : 1 })
+  return { st: c.status, h: cs[0], a: cs[1] }
+}
+function flatS(st){ var o = {}; ((st && st.splits && st.splits.categories) || []).forEach(function(c){ (c.stats || []).forEach(function(x){ if (!(x.name in o)) o[x.name] = x.value }) }); return o }
+// Riktig xG (Opta) från ESPN: lagets och varje spelares
+function loadCore(m, ids){
+  var base = CORE + m.lg + "/events/" + m.id + "/competitions/" + m.id + "/competitors/"
+  return Promise.all(ids.map(function(id){
+    var team = jget(base + id + "/statistics").then(flatS).catch(function(){ return null })
+    var pl = jget(base + id + "/roster").then(function(r){
+      return Promise.all((r.entries || []).filter(function(e){ return e.statistics && e.statistics.$ref }).map(function(e){
+        return jget(e.statistics.$ref.replace("http://", "https://")).then(function(st){ return { id: String(e.playerId), xg: flatS(st).expectedGoals } }).catch(function(){ return null })
+      }))
+    }).catch(function(){ return [] })
+    return Promise.all([team, pl]).then(function(r){ var px = {}; (r[1] || []).forEach(function(x){ if (x && x.xg != null) px[x.id] = x.xg }); return { t: r[0], px: px } })
+  })).then(function(r){ var o = {}; o[ids[0]] = r[0]; o[ids[1]] = r[1]; return o })
+}
+function statOf(sum, name, i){
+  var t = sum.boxscore && sum.boxscore.teams && sum.boxscore.teams[i]
+  var s = t && (t.statistics || []).filter(function(x){ return x.name === name })[0]
+  return s ? parseFloat(s.displayValue) || 0 : 0
+}
+function symR(v){ return 0.9 + Math.sqrt(v) * 3 }
+// Mål fyllt, räddad tjock ring, stolpe ring med prick, blockerad streckad ring, utanför tunn ring
+function symSvg(cx, cy, r, k, c, sw){
+  var C = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" '
+  if (k === "goal") return C + 'fill="' + c + '"/>'
+  if (k === "on") return C + 'fill="var(--bg)" stroke="' + c + '" stroke-width="' + (sw * 2.2) + '"/>'
+  if (k === "blk"){ var d = (2 * Math.PI * r / 12).toFixed(2); return C + 'fill="var(--bg)" stroke="' + c + '" stroke-width="' + sw + '" stroke-dasharray="' + d + " " + d + '"/>' }
+  return C + 'fill="var(--bg)" stroke="' + c + '" stroke-width="' + sw + '"/>' + (k === "post" ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + (sw * 1.3) + '" fill="' + c + '"/>' : "")
+}
+function sym(k, v, c){ return '<span class="sy"><svg class="sym" viewBox="0 0 20 20">' + symSvg(10, 10, (3 + Math.sqrt(v || 0) * 6.5).toFixed(1), k, c, 1.3) + '</svg></span>' }
+// Skottkarta: hemmalaget till vänster, som i rubriken
+function pitchH(list, H, col, sel){
+  var L = 'fill="none" stroke="var(--pl)" stroke-width=".3"'
+  var g = '<rect x="0" y="0" width="105" height="68" ' + L + '/><line x1="52.5" y1="0" x2="52.5" y2="68" ' + L + '/><circle cx="52.5" cy="34" r="9.15" ' + L + '/>' +
+    '<path d="M0 13.84h16.5v40.32H0M0 24.84h5.5v18.32H0M105 13.84H88.5v40.32H105M105 24.84h-5.5v18.32H105" ' + L + '/>'
+  function pt(x, e){ var home = x.team === H, X = e ? x.x2 : x.x, Y = e ? x.y2 : x.y; return [home ? 105 - X * 1.05 : X * 1.05, home ? 68 - Y * .68 : Y * .68] }
+  function path(x){ if (x.x2 == null || x.y2 == null) return ""; var a = pt(x), b = pt(x, true)
+    return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (col[x.team] || "var(--sub)") + '" stroke-width=".35"/>' }
+  function dot(x){ var p = pt(x), on = sel < 0 || x.i === sel, c = on ? col[x.team] || "var(--sub)" : "var(--pl)"
+    return '<g data-si="' + x.i + '">' + symSvg(p[0].toFixed(1), p[1].toFixed(1), symR(x.xg).toFixed(2), x.k, c, sel >= 0 && on ? .7 : .45) + '</g>' }
+  var pts = list.filter(function(x){ return x.x != null && x.y != null }).sort(function(a, b){ return b.xg - a.xg })
+  var hi = pts.filter(function(x){ return x.i === sel }), lo = pts.filter(function(x){ return x.i !== sel })
+  return '<svg class="pitch" viewBox="-.5 -.5 106 69">' + g + lo.map(dot).join("") + hi.map(path).join("") + hi.map(dot).join("") + '</svg>'
+}
+// xG-förloppet: varje lags xG adderas minut för minut. Mål är fyllda prickar på linjen.
+function raceH(sh, H, A, col, end){
+  var W = 350, Ht = 110, top = 6, bot = 18
+  var max = Math.max(90, end || 0, sh.reduce(function(a, x){ return Math.max(a, x.min) }, 0))
+  var tot = { }; tot[H] = 0; tot[A] = 0
+  sh.forEach(function(x){ tot[x.team] = (tot[x.team] || 0) + x.xg })
+  var ymax = Math.max(1, tot[H], tot[A])
+  function X(m){ return (m / max * W).toFixed(1) }
+  function Y(v){ return (Ht - bot - v / ymax * (Ht - bot - top)).toFixed(1) }
+  var grid = [0, 45, 90].map(function(m){ return '<line x1="' + X(m) + '" y1="' + top + '" x2="' + X(m) + '" y2="' + (Ht - bot) + '" stroke="var(--pl)" stroke-width=".6"/><text x="' + X(m) + '" y="' + (Ht - 3) + '" font-size="11" fill="var(--sub)" text-anchor="' + (m === 0 ? "start" : m === 90 && max <= 92 ? "end" : "middle") + '" font-family="ui-serif,New York,Georgia,serif">' + m + '</text>' }).join("")
+  var lines = "", goals = ""
+  ;[A, H].forEach(function(t){
+    var s = sh.filter(function(x){ return x.team === t }).sort(function(a, b){ return a.min - b.min }), v = 0, d = "M0 " + Y(0)
+    s.forEach(function(x){ d += "H" + X(x.min); v += x.xg; d += "V" + Y(v); if (x.k === "goal") goals += '<circle cx="' + X(x.min) + '" cy="' + Y(v) + '" r="3.2" fill="' + col[t] + '"/>' })
+    d += "H" + X(Math.min(max, end || max))
+    lines += '<path d="' + d + '" fill="none" stroke="' + col[t] + '" stroke-width="1.6" stroke-linejoin="round"/>'
+  })
+  return '<svg class="race" viewBox="0 0 ' + W + ' ' + Ht + '">' + grid + lines + goals + '</svg>'
+}
+function matchH(sum, sel){
+  var tm = teamsOf(sum); if (!tm) return '<div class="empty">Ingen matchdata än</div>'
+  var state = tm.st.type.state, live = state === "in", pre = state === "pre", post = state === "post"
+  var H = tm.h.team.displayName, A = tm.a.team.displayName, hid = String(tm.h.team.id), aid = String(tm.a.team.id)
+  var hs = +tm.h.score, as = +tm.a.score
+  function trow(c, lo){ return '<div class="mt' + (lo ? " lo" : "") + '">' + crest(c.team) + '<span class="n">' + escH(c.team.displayName) + '</span><span class="s">' + (pre ? "" : escH(c.score)) + '</span></div>' }
+  var when = pre ? (sameDay(sum.__t) ? "I dag " : dateS(sum.__t) + " ") + timeS(sum.__t) : minuteOf(tm.st)
+  var h = '<div class="mh"><div class="ms">' + (live ? '<i class="live"></i>' : "") + escH(comp(sum.__lg).n) + ', ' + escH(when) + '</div>' + trow(tm.h, post && hs < as) + trow(tm.a, post && as < hs) + '</div>'
+  if (pre) return h
+  var sh = shotsOf(sum), core = sum.__core
+  var ch = core && core[hid] && core[hid].t, ca = core && core[aid] && core[aid].t
+  var real = !!(ch && ca && ch.expectedGoals != null && ca.expectedGoals != null)
+  // Varje spelares skott skalas så att de summerar till spelarens riktiga xG
+  if (core){
+    var px = {}; [hid, aid].forEach(function(id){ var c = core[id]; if (c) for (var k in c.px) px[k] = c.px[k] })
+    var ms = {}; sh.forEach(function(x){ ms[x.pid] = (ms[x.pid] || 0) + x.xg })
+    sh.forEach(function(x){ if (x.pid in px && ms[x.pid] > 0) x.xg = x.xg * px[x.pid] / ms[x.pid] })
+  }
+  sh.forEach(function(x, i){ x.i = i })
+  var xh = 0, xa = 0
+  sh.forEach(function(s){ if (s.team === H) xh += s.xg; else xa += s.xg })
+  if (real){ xh = ch.expectedGoals; xa = ca.expectedGoals }
+  var est = real ? "" : "≈ "
+  var col = {}; col[H] = tcol(tm.h.team); col[A] = tcol(tm.a.team)
+  var end = post ? 0 : minOf(tm.st.displayClock)
+  h += raceH(sh, H, A, col, end)
+  function row(lab, a, b, va, vb){ var t = va + vb, p = t ? va / t : 0.5
+    return '<div class="ks"><div class="kv"><span>' + a + '</span><span>' + lab + '</span><span>' + b + '</span></div><div class="kb">' +
+      '<i style="width:' + Math.round(p * 100) + '%;background:' + (va > vb ? col[H] : "var(--pl)") + '"></i><i style="background:' + (vb > va ? col[A] : "var(--pl)") + '"></i></div></div>' }
+  var bx = sum.boxscore && sum.boxscore.teams, sw = bx && bx[0] && bx[0].team && bx[0].team.displayName !== H
+  function st(n){ var x = statOf(sum, n, 0), y = statOf(sum, n, 1); return sw ? [y, x] : [x, y] }
+  var sht = st("totalShots"), son = st("shotsOnTarget"), pos = st("possessionPct")
+  h += row("xG", est + nf(xh, 2), est + nf(xa, 2), xh, xa) + row("Skott", sht[0], sht[1], sht[0], sht[1]) + row("Skott på mål", son[0], son[1], son[0], son[1])
+  if (real && ch.bigChanceMissed != null) h += row("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed)
+  h += row("Bollinnehav", Math.round(pos[0]), Math.round(pos[1]), pos[0], pos[1])
+  if (!sh.length) return h
+  var word = { goal: "Mål", on: "Räddad", off: "Utanför", blk: "Blockerad", post: "Stolpe" }
+  h += '<div class="sec">Skott</div>' + pitchH(sh, H, col, sel)
+  h += sh.slice().sort(function(a, b){ return a.min - b.min }).map(function(x){
+    var on = sel < 0 || x.i === sel, c = on ? col[x.team] : "var(--pl)"
+    return '<button class="chr' + (on ? "" : " dim") + '" data-si="' + x.i + '">' + sym(x.k, x.xg, c) + '<span class="x">' + est + nf(x.xg, 2) + '</span><span class="w"><span class="n">' + escH(x.who) + '</span><s>' + word[x.k] + '</s></span><span class="m">' + escH(x.m) + '</span></button>'
+  }).join("")
+  return h
+}
+function openMatch(m){
+  if (!m) return
+  var v = pushView(), sel = -1
+  function paint(){ var y = v.scrollTop; v.innerHTML = matchH(v.__sum, sel); v.scrollTop = y }
+  function load(){
+    return jget(ESPN + m.lg + "/summary?event=" + m.id).then(function(sum){
+      if (!v.isConnected) return
+      sum.__t = m.t; sum.__lg = m.lg
+      if (m.__core) sum.__core = m.__core
+      v.__sum = sum
+      var tm = teamsOf(sum)
+      if (tm && tm.st.type.state !== "pre" && (!m.__coreT || Date.now() - m.__coreT > 60000)){
+        m.__coreT = Date.now()
+        var first = !m.__core, done = false
+        var fin = function(){ if (done) return; done = true; if (v.isConnected) paint() }
+        loadCore(m, [String(tm.h.team.id), String(tm.a.team.id)]).then(function(c){ m.__core = c; v.__sum.__core = c; fin() }).catch(fin)
+        if (first){ setTimeout(fin, 5000); return }   // första gången: vänta in riktig xG
+      }
+      paint()
+    }).catch(function(){ if (v.isConnected && !v.__sum) v.innerHTML = '<div class="empty">Når inte matchdatan</div>' })
+  }
+  load()
+  v.__refresh = function(){ m.__coreT = 0; return load() }
+  var poll = setInterval(function(){ if (!document.hidden && v.__sum && (teamsOf(v.__sum) || {}).st && teamsOf(v.__sum).st.type.state !== "post") load() }, 20000)
+  v.__stop = function(){ clearInterval(poll) }
+  // Tryck på ett skott: det markeras på kartan. Tryck igen: alla syns.
+  v.addEventListener("click", function(e){
+    var b = e.target.closest("[data-si]"); if (!b || !v.__sum) return
+    var i = +b.getAttribute("data-si"); sel = sel === i ? -1 : i; paint()
+  })
+}
+
+// ---------- Hämta och rita ----------
+var LOADED = { m: 0, t: 0, s: 0 }
+function refreshTab(i){
+  if (i === 0) return loadMatches().then(function(){ LOADED.m = Date.now(); draw(0); checkNotes() })
+  if (i === 1) return loadTables().then(function(){ LOADED.t = Date.now(); draw(1) })
+  return loadSeason().then(function(){ LOADED.s = Date.now(); draw(2) })
+}
+;(function(){
+  // Senast hämtade visas direkt, nytt hämtas i bakgrunden
+  MATCHES = swrGet("m"); TABS = swrGet("t"); SEASON = swrGet("s")
+  if (MATCHES) MATCHES.forEach(function(m){ MBYID[m.lg + ":" + m.id] = m })
+  draw(0); if (TABS) draw(1); if (SEASON) draw(2)
+  refreshTab(0); setTimeout(function(){ refreshTab(1); refreshTab(2) }, 600)
+})()
+// Pågår något: uppdatera ofta. Annars då och då.
+setInterval(function(){
+  if (document.hidden) return
+  var live = (MATCHES || []).some(function(m){ return m.state === "in" || (m.state === "pre" && m.t - Date.now() < 20 * 60e3 && m.t > Date.now() - 3 * 3600e3) })
+  if (live || Date.now() - LOADED.m > 5 * 60e3) refreshTab(0)
+  if (TAB === 1 && Date.now() - LOADED.t > 10 * 60e3) refreshTab(1)
+  if (TAB === 2 && (live || Date.now() - LOADED.s > 10 * 60e3)) refreshTab(2)
+}, 30000)
+document.addEventListener("visibilitychange", function(){ if (!document.hidden && Date.now() - LOADED.m > 60e3) refreshTab(0) })
+
+// ---------- Notis när en stor match snart börjar eller har börjat ----------
+var BIG = ["Arsenal", "Manchester City", "Liverpool", "Chelsea", "Manchester United", "Tottenham Hotspur", "Newcastle United", "Real Madrid", "Barcelona", "Bayern Munich", "Paris Saint-Germain", "Internazionale", "Juventus", "AC Milan", "Borussia Dortmund", "Atletico Madrid"]
+function bigM(m){ return isMine(m) || (BIG.indexOf(m.h.team.displayName) >= 0 && BIG.indexOf(m.a.team.displayName) >= 0) }
+var NOTED = {}; try { NOTED = JSON.parse(sessionStorage.getItem("fb:noted") || "{}") } catch (e) {}
+var NOTEQ = [], NOTEON = false, NOTET = 0
+function checkNotes(){
+  var now = Date.now()
+  ;(MATCHES || []).forEach(function(m){
+    if (!bigM(m)) return
+    var soon = m.state === "pre" && m.t - now < 15 * 60e3 && m.t - now > -5 * 60e3, key = m.id + (soon ? ":soon" : ":live")
+    if (!(soon || m.state === "in") || NOTED[key]) return
+    NOTED[key] = 1
+    NOTEQ.push({ m: m, sub: soon ? "Börjar " + timeS(m.t) : "Live" })
+  })
+  try { sessionStorage.setItem("fb:noted", JSON.stringify(NOTED)) } catch (e) {}
+  nextNote()
+}
+function nextNote(){
+  if (NOTEON || !NOTEQ.length) return
+  var n = NOTEQ.shift(), m = n.m, el = $("note")
+  el.dataset.mi = m.lg + ":" + m.id
+  el.innerHTML = '<div class="nt">' + (m.state === "in" ? '<i class="live"></i>' : "") + escH(n.sub) + '</div><div class="nn">' + escH(m.h.team.displayName) + (m.state === "in" ? " " + escH(m.h.score) + "–" + escH(m.a.score) + " " : " – ") + escH(m.a.team.displayName) + '</div>'
+  NOTEON = true; el.classList.add("on")
+  clearTimeout(NOTET); NOTET = setTimeout(hideNote, 5000)
+}
+function hideNote(){ clearTimeout(NOTET); $("note").classList.remove("on"); setTimeout(function(){ NOTEON = false; nextNote() }, 400) }
+
+// ---------- Tryck ----------
+var DRAGGED = false
+document.addEventListener("click", function(e){
+  if (DRAGGED){ DRAGGED = false; e.preventDefault(); return }
+  var b
+  if (e.target.closest("#sb")){ toTop(); return }
+  if ((b = e.target.closest("#nav button"))){
+    var i = +b.dataset.tab
+    if ($("nav").classList.contains("mini")){ $("nav").classList.remove("mini"); return }   // liten meny: första trycket fäller ut den
+    if (STACK.length){ popAll(); setTab(i); return }
+    if (i === TAB) toTop(); else setTab(i)
+    return
+  }
+  if (e.target.closest("#note")){ hideNote(); openMatch(MBYID[$("note").dataset.mi]); return }
+  if (e.target.closest("#back")){ popView(); return }
+  if ((b = e.target.closest("[data-mi]"))){ openMatch(MBYID[b.dataset.mi]); return }
+})
+
+// Menyn krymper när man scrollar nedåt och växer igen när man scrollar uppåt
+;(function(){
+  var last = new WeakMap()
+  document.addEventListener("scroll", function(e){
+    var v = e.target; if (!v.classList || !v.classList.contains("view")) return
+    var y = v.scrollTop, p = last.get(v); last.set(v, y)
+    if (p == null) return
+    if (y > 60 && y - p > 4) $("nav").classList.add("mini")
+    else if (p - y > 4 || y < 20) $("nav").classList.remove("mini")
+  }, true)
+})()
+
+// ---------- Ljud och känsla ----------
+var AC = null
+function audioOn(){ try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume() } catch (e) {} }
+function haptic(){ try { $("hap").click() } catch (e) {} }
+function plopp(){
+  try {
+    if (!AC) return
+    var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime
+    o.type = "sine"; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(240, t + .09)
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .14)
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .16)
+  } catch (e) {}
+}
+document.addEventListener("touchstart", audioOn, { passive: true, once: true })
+
+// ---------- Dra ner för att uppdatera ----------
+;(function(){
+  var y0 = null, x0 = 0, on = false, v = null, armed = false
+  document.addEventListener("touchstart", function(e){
+    y0 = null; on = false
+    if (e.target.closest("#nav")) return
+    v = current(); if (v.scrollTop > 0) return
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX
+  }, { passive: true })
+  document.addEventListener("touchmove", function(e){
+    if (y0 === null) return
+    var t = e.touches[0], dy = t.clientY - y0, dx = t.clientX - x0
+    if (!on){
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return
+      if (dy <= 0 || Math.abs(dx) > dy){ y0 = null; return }
+      on = true; DRAGGED = true
+    }
+    e.preventDefault()
+    var px = Math.max(0, 110 * (1 - Math.exp(-dy / 150))), d = $("pull"), arm = px >= 64
+    v.classList.remove("spring"); v.style.transition = "none"; v.style.transform = "translateY(" + px + "px)"
+    d.classList.remove("pop"); d.style.opacity = Math.min(1, px / 64)
+    if (arm !== armed){ armed = arm; d.classList.toggle("armed", arm); if (arm) haptic() }
+  }, { passive: false })
+  document.addEventListener("touchend", function(){
+    if (!on){ y0 = null; return }
+    var d = $("pull"), go = armed
+    v.style.transition = ""; v.classList.add("spring"); v.style.transform = ""
+    armed = false; on = false; y0 = null
+    if (go){
+      plopp(); d.classList.remove("armed"); d.classList.add("pop")
+      if (STACK.length){ if (v.__refresh) v.__refresh() } else refreshTab(TAB)
+    } else { d.classList.remove("armed"); d.style.opacity = 0 }
+    var vv = v; setTimeout(function(){ vv.classList.remove("spring"); DRAGGED = false }, 600)
+  })
+})()
+
+// ---------- Svep: mellan flikarna, eller åt höger för att gå tillbaka ----------
+;(function(){
+  var x0, y0, lx, lock = null, top, under, W, hist = []
+  document.addEventListener("touchstart", function(e){
+    if (e.target.closest("#nav")){ lock = "no"; return }
+    var t = e.touches[0]; x0 = lx = t.clientX; y0 = t.clientY; lock = null; hist = [[x0, Date.now()]]
+    W = window.innerWidth; top = current(); under = STACK.length ? (STACK.length > 1 ? STACK[STACK.length - 2] : ROOTS[TAB]) : null
+  }, { passive: true })
+  document.addEventListener("touchmove", function(e){
+    if (lock === "no") return
+    var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0
+    if (lock === null){
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+      if (Math.abs(dx) > Math.abs(dy) * 1.2 && (under ? dx > 0 : true)){ lock = under ? "back" : "tab"; top.classList.add("drag"); if (under) under.classList.add("drag") }
+      else { lock = "no"; return }
+    }
+    e.preventDefault()
+    lx = t.clientX; hist.push([lx, Date.now()]); if (hist.length > 5) hist.shift()
+    if (lock === "back"){
+      var x = Math.max(0, dx)
+      top.style.transform = "translateX(" + x + "px)"
+      under.style.transform = "translateX(" + (-28 + 28 * x / W) + "%)"; under.style.opacity = .35 + .65 * x / W
+    } else {
+      // Nästa flik glider in bredvid. Finns ingen åt det hållet: tungt motstånd.
+      var ni = TAB + (dx < 0 ? 1 : -1), ok = ni >= 0 && ni < 3, x = ok ? dx : dx / 3
+      top.style.transform = "translateX(" + x + "px)"
+      ROOTS.forEach(function(r, k){ if (k !== TAB && k !== ni){ r.classList.remove("peek"); r.style.transform = "" } })
+      if (ok){ var nb = ROOTS[ni]; nb.classList.add("peek", "drag"); nb.style.transform = "translateX(" + (x + (dx < 0 ? W : -W)) + "px)" }
+    }
+  }, { passive: false })
+  document.addEventListener("touchend", function(){
+    if (lock !== "back" && lock !== "tab"){ lock = null; return }
+    DRAGGED = true; setTimeout(function(){ DRAGGED = false }, 400)
+    var dx = lx - x0, h0 = hist[0], hl = hist[hist.length - 1]
+    var vel = Date.now() - hl[1] > 100 ? 0 : (hl[0] - h0[0]) / Math.max(1, hl[1] - h0[1])
+    top.classList.remove("drag"); if (under) under.classList.remove("drag")
+    if (lock === "back"){
+      if (dx > W * .35 || vel > .45) popView()
+      else { top.style.transform = ""; under.style.transform = ""; under.style.opacity = "" }
+    } else {
+      var ni = TAB + (dx < 0 ? 1 : -1), nb = ROOTS[ni], go = nb && (Math.abs(dx) > W * .3 || Math.abs(vel) > .4)
+      var EZ = "transform .34s cubic-bezier(.2,.8,.2,1)", cur = top
+      cur.style.transition = EZ; if (nb){ nb.classList.remove("drag"); nb.style.transition = EZ }
+      if (go){
+        cur.style.transform = "translateX(" + (dx < 0 ? -W : W) + "px)"; nb.style.transform = "translateX(0px)"
+        setTimeout(function(){ cur.style.transition = ""; nb.style.transition = ""; setTab(ni) }, 350)
+      } else {
+        cur.style.transform = ""; if (nb) nb.style.transform = "translateX(" + (dx < 0 ? W : -W) + "px)"
+        setTimeout(function(){ cur.style.transition = ""; if (nb){ nb.style.transition = ""; nb.classList.remove("peek"); nb.style.transform = "" } }, 350)
+      }
+    }
+    lock = null
+  })
+})()
+</script>
+</body></html>
