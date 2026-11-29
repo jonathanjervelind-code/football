@@ -153,6 +153,65 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;te
 #note.on{opacity:1;transform:none;pointer-events:auto}
 #note .nt{font-size:13px;color:var(--sub)}
 #note .nn{font-size:16px;margin-top:3px}
+/* Kort och statistik */
+:root{--card:#121212}
+@media (prefers-color-scheme: light){:root{--card:#f0f0ee}}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:16px}
+.card .pitch{margin-top:0}
+.ct{font-size:13px;color:var(--sub);text-align:center;margin-bottom:6px}
+.sl0{font-size:13px;color:var(--sub);text-align:center;margin-bottom:8px}
+.pos{display:flex;gap:3px;height:28px;border-radius:14px;overflow:hidden;margin-bottom:8px}
+.pos span{display:flex;align-items:center;padding:0 12px;font-size:14px;color:#fff;min-width:44px}
+.pos span:last-child{justify-content:flex-end}
+.sr{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;min-height:38px}
+.sr .sl{text-align:center;font-size:13px;color:var(--sub)}
+.sv{justify-self:start;font-size:15px;padding:2px 8px;border-radius:11px;margin-left:-8px}
+.sr .sv:last-child{justify-self:end;margin:0 -8px 0 0}
+.sv.on{color:#fff}
+/* Toppspelare */
+.fc{position:relative;width:40px;height:40px;border-radius:50%;flex:none;background:var(--tc);display:grid;place-items:center;font-size:13px;color:#fff;overflow:hidden}
+.fc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;background:var(--panel);filter:grayscale(1)}
+.fc.big{width:56px;height:56px;font-size:16px}
+.tp{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border-top:1px solid var(--line)}
+.tp .n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.tp .n span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp .n small{font-size:12px;color:var(--sub)}
+.tv{display:flex;flex-direction:column;align-items:center;min-width:44px;line-height:1.2}
+.tv b{font-weight:400;font-size:15px}
+.tv small{font-size:11px;color:var(--sub)}
+/* Spelarkortet */
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.open{opacity:1;pointer-events:auto}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow-y:auto;background:var(--panel);border-radius:16px 16px 0 0;padding:8px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.sheet.open .panel{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--pl);margin:4px auto 16px}
+.shd{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.shn{font-size:20px;line-height:1.2}
+.shs{font-size:13px;color:var(--sub);margin-top:2px}
+.shr{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.shr span:first-child{color:var(--sub)}
+.shb{display:block;width:100%;margin-top:16px;padding:12px;border-radius:12px;background:var(--card);text-align:center;font-size:15px}
+.pl .bm{position:absolute;left:-14px;top:-15px;font-size:10px;color:var(--sub)}
+.trw.mk2 .n,.trw.mk2 .c.p{font-weight:600}
+.trw.mk2{width:calc(100% + 20px);background:var(--card);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:8px;border-top-color:transparent}
+.scs{display:grid;grid-template-columns:1fr 14px 1fr;gap:0 12px;align-items:start;margin-top:14px;font-size:12px;line-height:1.6;color:var(--sub)}
+.scs .ic{width:12px;height:12px;margin-top:3px}
+.scs div:first-child{text-align:right}
+.scs span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .ph{width:30px;height:30px;font-size:13px;box-shadow:none}
+.pl .bd.g{right:-7px;top:-5px}
+.pl .bd.o{right:-7px;bottom:-5px}
+.fc{width:32px;height:32px;font-size:13px}
+.fc.big{width:44px;height:44px;font-size:16px}
+.pt{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:8px}
+.chr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.chr.dim{color:var(--sub2)}
+.chr.sel{background:var(--card);margin:0 -10px;padding-left:10px;padding-right:10px;width:calc(100% + 20px);border-radius:8px;border-top-color:transparent}
+.chr .w{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.chr .w .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chr .w s{text-decoration:none;font-size:13px;color:var(--sub);flex:none}
+.chr .x{font-size:13px;color:var(--sub);width:52px;text-align:right}
+.chr .m{font-size:13px;color:var(--sub);width:36px;text-align:right}
 #hap{position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 <body>
@@ -166,6 +225,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;te
 <div id="sb"></div>
 <div id="pull"></div>
 <div id="note"></div>
+<div class="sheet" id="sheet"><div class="panel"></div></div>
 <script>
 var $ = function(id){ return document.getElementById(id) }
 function escH(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] }) }
@@ -349,13 +409,13 @@ function homeH(){
   h += rest.length ? daysH(rest, true) : MATCHES ? "" : '<div class="ld"></div>'
   return h || '<div class="empty">Inga matcher</div>'
 }
-function tableH(lg, tabs){
+function tableH(lg, tabs, mark){
   return tabs.map(function(t){
     return (t.n ? '<div class="sec">' + escH(t.n) + '</div>' : '<div class="lgap"></div>') +
       '<div class="trw th"><span class="r"></span><span class="n"></span><span class="c">S</span><span class="c g">+/-</span><span class="c p">P</span></div>' +
       t.list.map(function(e, i){
-        var cut = i > 0 && e.note !== t.list[i - 1].note, me = e.id === ARS || e.id === KFF
-        return '<button class="trw' + (cut ? " cut" : "") + (me ? " me" : "") + '" data-team="' + escH(e.id) + '" data-lg="' + escH(lg) + '"><span class="r">' + e.r + '</span><span class="n"><i class="td" style="background:' + tcol({ id: e.id }) + '"></i>' + escH(e.n) + '</span><span class="c">' + escH(e.gp) + '</span><span class="c g">' + escH(e.gd) + '</span><span class="c p">' + escH(e.p) + '</span></button>'
+        var cut = i > 0 && e.note !== t.list[i - 1].note, me = e.id === ARS || e.id === KFF, mk = mark && mark.indexOf(e.id) >= 0
+        return '<button class="trw' + (cut ? " cut" : "") + (me ? " me" : "") + (mk ? " mk2" : "") + '" data-team="' + escH(e.id) + '" data-lg="' + escH(lg) + '"><span class="r">' + e.r + '</span><span class="n"><i class="td" style="background:' + tcol({ id: e.id }) + '"></i>' + escH(e.n) + '</span><span class="c">' + escH(e.gp) + '</span><span class="c g">' + escH(e.gd) + '</span><span class="c p">' + escH(e.p) + '</span></button>'
       }).join("")
   }).join("")
 }
@@ -502,7 +562,7 @@ function symSvg(cx, cy, r, k, c, sw){
 function sym(k, v, c){ return '<svg class="sy" viewBox="0 0 20 20">' + symSvg(10, 10, (3 + Math.sqrt(v || 0) * 6.5).toFixed(1), k, c, 1.3) + '</svg>' }
 
 // ---------- Ikoner ----------
-function icBall(c){ return '<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="' + c + '" stroke-width="1.2"/><path d="M8 5.4l2.5 1.8-1 2.9H6.5l-1-2.9z" fill="' + c + '"/><path d="M8 5.4V1.6M10.5 7.2l3.5-1.2M9.5 10.1l2 3M6.5 10.1l-2 3M5.5 7.2L2 6" stroke="' + c + '" stroke-width="1"/></svg>' }
+function icBall(c){ return '<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="' + c + '"/><path d="M8 4.6l3.1 2.3-1.2 3.6H6.1L4.9 6.9z" fill="var(--bg)"/></svg>' }
 function icCard(c){ return '<svg class="ic" viewBox="0 0 16 16"><rect x="4" y="2" width="8" height="12" rx="1.3" fill="' + c + '"/></svg>' }
 // Byte: grön pil upp (in), röd pil ner (ut)
 function icSub(){ return '<svg class="ic" viewBox="0 0 16 16"><path d="M5 13V3.5M2 6.5l3-3 3 3" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 3v9.5M8 9.5l3 3 3-3" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
@@ -518,8 +578,8 @@ function pitchH(list, H, col, hit, sel){
   function pt(x, e){ var home = x.team === H, X = e ? x.x2 : x.x, Y = e ? x.y2 : x.y; return [home ? 105 - X * 1.05 : X * 1.05, home ? 68 - Y * .68 : Y * .68] }
   function path(x){ if (x.x2 == null || x.y2 == null) return ""; var a = pt(x), b = pt(x, true)
     return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (col[x.team] || "var(--sub)") + '" stroke-width=".35"/>' }
-  function dot(x){ var p = pt(x), on = !hit || hit(x), c = on ? col[x.team] || "var(--sub)" : "var(--pl)", r = 0.9 + Math.sqrt(x.xg) * 3
-    return '<g data-si="' + x.i + '">' + symSvg(p[0].toFixed(1), p[1].toFixed(1), r.toFixed(2), x.k, c, .45) + '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6" fill="transparent"/></g>' }
+  function dot(x){ var p = pt(x), on = !hit || hit(x), c = on ? col[x.team] || "var(--sub)" : "var(--sub2)", r = 1.3 + Math.sqrt(x.xg) * 3.6
+    return '<g data-si="' + x.i + '">' + symSvg(p[0].toFixed(1), p[1].toFixed(1), r.toFixed(2), x.k, c, .45) + '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.6" fill="transparent"/></g>' }
   var pts = list.filter(function(x){ return x.x != null && x.y != null }).sort(function(a, b){ return b.xg - a.xg })
   var lo = pts.filter(function(x){ return hit && !hit(x) }), hi = pts.filter(function(x){ return !hit || hit(x) })
   return '<svg class="pitch" viewBox="-.5 -.5 106 69">' + g + lo.map(dot).join("") + (sel >= 0 ? hi.map(path).join("") : "") + hi.map(dot).join("") + '</svg>'
@@ -545,7 +605,7 @@ function eventsH(sum, H){
     var body = '<span class="s ' + (team === H ? "h" : "a") + '">' + ic + '<span class="t"><span>' + escH(name) + '</span>' + (small ? '<small>' + escH(small) + '</small>' : "") + '</span></span>'
     rows.push('<div class="ev">' + (team === H ? body + '<span class="m">' + escH(m) + '</span><span></span>' : '<span></span><span class="m">' + escH(m) + '</span>' + body) + '</div>')
   })
-  return rows.length ? '<div class="evs">' + rows.join("") + '</div>' : ""
+  return rows.length ? '<div class="sec">Händelser</div><div class="evs">' + rows.reverse().join("") + '</div>' : ""
 }
 
 // Uppställning: båda lagen på en stående plan. Hemmalaget nerifrån, bortalaget uppifrån.
@@ -595,9 +655,10 @@ function lineupH(sum, col, sel){
         var b = ""
         if (g) b += '<span class="bd g">' + icBall("var(--fg)").replace('class="ic"', 'class="ic" style="width:14px;height:14px;background:var(--bg);border-radius:50%"') + '</span>'
         if (rc || yc) b += '<i class="bd c" style="background:' + (rc ? "var(--red)" : "var(--yellow)") + '"></i>'
+        if (p.subbedOut && subMin[id + "o"]) b += '<span class="bm">' + escH(subMin[id + "o"]) + '</span>'
         if (p.subbedOut) b += '<span class="bd o">' + icOut().replace('class="ic"', 'class="ic" style="width:14px;height:14px"') + '</span>'
         h += '<button class="pl' + (sel && sel !== id ? " dim" : "") + '" data-pl="' + escH(id) + '" data-pn="' + escH(nm(p.athlete)) + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%">' +
-          '<span class="ph" style="--tc:' + c + '">' + escH(p.jersey || "") + (img ? '<img alt="" src="' + escH(img) + '" onerror="this.remove()">' : "") + b + '</span>' +
+          '<span class="ph" style="--tc:' + c + ';color:' + inkOf(c) + '">' + escH(p.jersey || "") + b + '</span>' +
           '<span class="nm">' + escH(nm(p.athlete)) + '</span></button>'
       })
     })
@@ -629,42 +690,100 @@ function scorersH(sum, H){
   })
   if (!ord.h.length && !ord.a.length) return ""
   function col(s){ return ord[s].map(function(n){ return '<span>' + escH(n) + " " + escH(by[s][n].join(", ")) + '</span>' }).join("") }
-  return '<div class="scs"><div>' + col("h") + '</div><div>' + col("a") + '</div></div>'
+  return '<div class="scs"><div>' + col("h") + '</div>' + icBall("var(--sub2)") + '<div>' + col("a") + '</div></div>'
+}
+// Alla spelare i matchen med statistik och riktig xG, för toppspelare och spelarkort
+function playersOf(sum, px){
+  var out = []
+  ;(sum.rosters || []).forEach(function(t){
+    ;(t.roster || []).forEach(function(p){
+      if (!p.athlete || !(p.starter || p.subbedIn)) return
+      var s = {}; (p.stats || []).forEach(function(x){ s[x.name] = +x.value || 0 })
+      var id = String(p.athlete.id)
+      out.push({ id: id, n: p.athlete.displayName, sn: nm(p.athlete), j: p.jersey || "", team: t.team.displayName, tid: String(t.team.id), gk: tierOf(p.position && p.position.abbreviation) === 0,
+        pos: (p.position && p.position.displayName) || "", img: p.athlete.headshot && p.athlete.headshot.href, s: s, xg: px && px[id] != null ? px[id] : null })
+    })
+  })
+  return out
+}
+function inkOf(c){ var m = String(c).match(/^#([0-9a-f]{6})$/i); return m && lum(m[1]) < 0.16 ? "#fff" : "#000" }
+function face(p, c){ return '<span class="fc" style="--tc:' + c + ';color:' + inkOf(c) + '">' + escH(p.j) + '</span>' }
+// Toppspelare: de som gjort mest framåt, och båda målvakterna
+function topH(pl, col, est){
+  var att = pl.filter(function(p){ return !p.gk }).map(function(p){ var s = p.s; return { p: p, v: (s.totalGoals || 0) * 10 + (s.goalAssists || 0) * 6 + (s.shotsOnTarget || 0) * 2 + (p.xg || 0) * 3 + (s.totalShots || 0) * .5 } })
+    .filter(function(o){ return o.v > 0 }).sort(function(a, b){ return b.v - a.v }).slice(0, 3)
+  var gks = pl.filter(function(p){ return p.gk })
+  function cell(v, l){ return '<span class="tv"><b>' + v + '</b><small>' + l + '</small></span>' }
+  function row(p, cells){ return '<button class="tp" data-pl="' + escH(p.id) + '">' + face(p, col[p.team]) + '<span class="n"><span>' + escH(p.n) + '</span><small>' + escH(p.team) + '</small></span>' + cells + '</button>' }
+  var h = ""
+  if (att.length) h += '<div class="sec">Toppspelare</div>' + att.map(function(o){ var s = o.p.s; return row(o.p, cell(s.totalGoals || 0, "mål") + cell(s.goalAssists || 0, "assist") + cell(o.p.xg != null ? nf(o.p.xg, 2) : (s.shotsOnTarget || 0), o.p.xg != null ? "xG" : "på mål")) }).join("")
+  if (gks.length) h += '<div class="sec">Målvakter</div>' + gks.map(function(p){ return row(p, cell(p.s.saves || 0, "räddningar") + cell(p.s.goalsConceded || 0, "insläppta")) }).join("")
+  return h
+}
+// Statistikrad: det högre värdet får lagets färg
+function srow(lab, a, b, va, vb, col, H, A, fmt){
+  fmt = fmt || function(x){ return x }
+  function v(x, on, c){ return '<span class="sv' + (on ? " on" : "") + '"' + (on ? ' style="background:' + c + '"' : "") + '>' + fmt(x) + '</span>' }
+  return '<div class="sr">' + v(a, va > vb, col[H]) + '<span class="sl">' + lab + '</span>' + v(b, vb > va, col[A]) + '</div>'
+}
+function possH(p, col, H, A){
+  var a = Math.round(p[0]), b = Math.round(p[1]); if (!(a + b)) return ""
+  return '<div class="sl0">Bollinnehav</div><div class="pos"><span style="flex:' + a + ';background:' + col[H] + '">' + a + '%</span><span style="flex:' + b + ';background:' + col[A] + '">' + b + '%</span></div>'
+}
+// Spelarkortet: allt vi vet om spelaren i den här matchen
+function sheetH(p, col, est, shots){
+  var s = p.s, rows = []
+  function r(l, v){ rows.push('<div class="shr"><span>' + l + '</span><span>' + v + '</span></div>') }
+  var mine = shots.filter(function(x){ return x.pid === p.id })
+  if (p.gk){ r("Räddningar", s.saves || 0); r("Insläppta", s.goalsConceded || 0); r("Skott mot mål", s.shotsFaced || 0) }
+  else {
+    r("Mål", s.totalGoals || 0); r("Assist", s.goalAssists || 0); r("Skott", s.totalShots || mine.length); r("Skott på mål", s.shotsOnTarget || 0)
+    if (p.xg != null || mine.length) r("xG", (p.xg != null ? "" : est) + nf(p.xg != null ? p.xg : mine.reduce(function(a, x){ return a + x.xg }, 0), 2))
+    if (s.offsides) r("Offside", s.offsides)
+  }
+  r("Fouls", s.foulsCommitted || 0); r("Blev fällda", s.foulsSuffered || 0)
+  if (s.yellowCards) r("Gult kort", s.yellowCards); if (s.redCards) r("Rött kort", s.redCards)
+  return '<div class="shd">' + face(p, col[p.team]).replace('class="fc"', 'class="fc big"') + '<div><div class="shn">' + escH(p.n) + '</div><div class="shs">' + escH(p.team) + (p.j ? ", " + escH(p.j) : "") + (p.pos ? ", " + escH(p.pos) : "") + '</div></div></div>' +
+    rows.join("") + (mine.length ? '<button class="shb" data-showshots="' + escH(p.id) + '">Hans skott på planen</button>' : "")
 }
 function matchH(sum, S){
   var tm = teamsOf(sum); if (!tm) return '<div class="empty">Ingen matchdata än</div>'
-  var state = tm.st.type.state, live = state === "in", pre = state === "pre", post = state === "post"
+  var state = tm.st.type.state, live = state === "in", pre = state === "pre"
   var H = tm.h.team.displayName, A = tm.a.team.displayName, hid = String(tm.h.team.id), aid = String(tm.a.team.id)
   NAMES[hid] = H; NAMES[aid] = A
   var col = {}; col[H] = tcol(tm.h.team); col[A] = tcol(tm.a.team)
   function team(c){ return '<button class="tm" data-team="' + escH(c.team.id) + '" data-lg="' + escH(sum.__lg) + '">' + crest(c.team.id) + '<span class="n">' + escH(c.team.shortDisplayName || c.team.displayName) + '</span></button>' }
-  var when = pre ? (sameDay(sum.__t) ? "I dag " : dateS(sum.__t) + " ") + timeS(sum.__t) : minuteOf(tm.st)
   var h = '<div class="mcomp">' + escH(comp(sum.__lg).n) + '</div><div class="mh">' + team(tm.h) +
-    '<div class="sc"><span class="s">' + (pre ? timeS(sum.__t) : escH(tm.h.score) + "–" + escH(tm.a.score)) + '</span><span class="w">' + (live ? '<i class="live"></i>' : "") + escH(pre ? (sameDay(sum.__t) ? "I dag" : dateS(sum.__t)) : when) + '</span></div>' + team(tm.a) + '</div>' + scorersH(sum, H)
-  var tabs = pre ? [["l", "Uppställning"]] : [["o", "Översikt"], ["s", "Skott"], ["l", "Uppställning"]]
+    '<div class="sc"><span class="s">' + (pre ? timeS(sum.__t) : escH(tm.h.score) + "–" + escH(tm.a.score)) + '</span><span class="w">' + (live ? '<i class="live"></i>' : "") + escH(pre ? (sameDay(sum.__t) ? "I dag" : dateS(sum.__t)) : minuteOf(tm.st)) + '</span></div>' + team(tm.a) + '</div>' + scorersH(sum, H)
+  var tabs = (pre ? [["l", "Uppställning"]] : [["o", "Översikt"], ["l", "Uppställning"], ["st", "Statistik"]])
+  if (TBL[sum.__lg] || sum.__lg === "eng.1" || sum.__lg === "uefa.champions" || sum.__lg === "swe.1") tabs.push(["t", "Tabell"])
   if (!tabs.some(function(t){ return t[0] === S.tab })) S.tab = tabs[0][0]
   h += '<div class="tabs">' + tabs.map(function(t){ return '<button data-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on"' : "") + '>' + t[1] + '</button>' }).join("") + '</div>'
-  if (S.tab === "l") return h + lineupH(sum, col, S.pl)
 
-  var sh = shotsOf(sum), core = sum.__core
+  // Gemensamt: skott med riktig xG
+  var sh = shotsOf(sum), core = sum.__core, px = {}
   var ch = core && core[hid] && core[hid].t, ca = core && core[aid] && core[aid].t
   var real = !!(ch && ca && ch.expectedGoals != null && ca.expectedGoals != null)
   if (core){
-    var px = {}; [hid, aid].forEach(function(id){ var c = core[id]; if (c) for (var k in c.px) px[k] = c.px[k] })
+    [hid, aid].forEach(function(id){ var c = core[id]; if (c) for (var k in c.px) px[k] = c.px[k] })
     var ms = {}; sh.forEach(function(x){ ms[x.pid] = (ms[x.pid] || 0) + x.xg })
     sh.forEach(function(x){ if (x.pid in px && ms[x.pid] > 0) x.xg = x.xg * px[x.pid] / ms[x.pid] })
   }
-  sh.forEach(function(x, i){ x.i = i })
+  sh.forEach(function(x, i){ x.i = i }); S.shots = sh
   var xh = 0, xa = 0
   sh.forEach(function(s){ if (s.team === H) xh += s.xg; else xa += s.xg })
   if (real){ xh = ch.expectedGoals; xa = ca.expectedGoals }
   var est = real ? "" : "≈ "
-  function row(lab, a, b, va, vb){ var t = va + vb, p = t ? va / t : 0.5
-    return '<div class="ks"><div class="kv"><span>' + a + '</span><span>' + lab + '</span><span>' + b + '</span></div><div class="kb">' +
-      '<i style="width:' + Math.round(p * 100) + '%;background:' + (va > vb ? col[H] : "var(--pl)") + '"></i><i style="background:' + (vb > va ? col[A] : "var(--pl)") + '"></i></div></div>' }
-  var xgRow = row("xG", est + nf(xh, 2), est + nf(xa, 2), xh, xa)
+  var pl = playersOf(sum, core ? px : null); S.players = pl; S.col = col; S.est = est
+  var bx = sum.boxscore && sum.boxscore.teams, sw = bx && bx[0] && bx[0].team && bx[0].team.displayName !== H
+  function st(n){ var x = statOf(sum, n, 0), y = statOf(sum, n, 1); return sw ? [y, x] : [x, y] }
+  function has(n){ return ((bx && bx[0] && bx[0].statistics) || []).some(function(x){ return x.name === n }) }
+  function sr(lab, n, fmt){ if (!has(n)) return ""; var v = st(n); return srow(lab, v[0], v[1], v[0], v[1], col, H, A, fmt) }
+  var xgR = (sh.length || real) ? srow("xG", xh, xa, xh, xa, col, H, A, function(x){ return est + nf(x, 2) }) : ""
 
-  if (S.tab === "s"){
+  if (S.tab === "l") return h + lineupH(sum, col, "")
+  if (S.tab === "t") return h + matchTableH(sum.__lg, hid, aid)
+  if (S.tab === "st"){
     var hit = S.sel >= 0 ? function(x){ return x.i === S.sel } : S.pl ? function(x){ return x.pid === S.pl } : null
     var det = ""
     if (S.sel >= 0 && sh[S.sel]){ var x = sh[S.sel]; det = sym(x.k, x.xg, col[x.team]) + '<span class="w"><span class="n">' + escH(x.who) + '</span><s>' + escH(x.m) + ', ' + WORD[x.k] + '</s></span><span class="x">' + est + nf(x.xg, 2) + ' xG</span>' }
@@ -673,19 +792,32 @@ function matchH(sum, S){
       det = '<span class="w"><span class="n">' + escH(S.plName) + '</span><s>' + mine.length + " skott" + (g ? ", " + g + " mål" : "") + '</s></span><span class="x">' + est + nf(tx, 2) + ' xG</span>'
     }
     function k(kind, label){ return '<span><svg viewBox="0 0 20 20">' + symSvg(10, 10, 7, kind, "var(--sub)", 1.6) + '</svg>' + label + '</span>' }
-    return h + '<div class="lgap"></div>' + xgRow + (sh.length ? pitchH(sh, H, col, hit, S.sel) + '<div class="det">' + det + '</div>' +
-      '<div class="key">' + k("goal", "Mål") + k("on", "Räddad") + k("post", "Stolpe") + k("blk", "Blockerad") + k("off", "Utanför") + '</div>' : '<div class="empty">Inga skott än</div>')
+    var list = sh.slice().sort(function(a, b){ return b.min - a.min }).map(function(x){
+      var on = !hit || hit(x), c = on ? col[x.team] : "var(--sub2)"
+      return '<button class="chr' + (on ? "" : " dim") + (S.sel === x.i ? " sel" : "") + '" data-si="' + x.i + '">' + sym(x.k, x.xg, c) + '<span class="w"><span class="n">' + escH(x.who) + '</span><s>' + WORD[x.k] + '</s></span><span class="x">' + est + nf(x.xg, 2) + '</span><span class="m">' + escH(x.m) + '</span></button>'
+    }).join("")
+    h += (sh.length ? '<div class="card"><div class="pt"><span><i class="td" style="background:' + col[H] + '"></i>' + escH(tm.h.team.shortDisplayName || H) + '</span><span>' + escH(tm.a.team.shortDisplayName || A) + '<i class="td" style="background:' + col[A] + ';margin:0 0 1px 9px"></i></span></div>' + pitchH(sh, H, col, hit, S.sel) + '<div class="det">' + det + '</div><div class="key">' + k("goal", "Mål") + k("on", "Räddad") + k("post", "Stolpe") + k("blk", "Blockerad") + k("off", "Utanför") + '</div></div><div class="sec">Alla skott</div>' + list : "")
+    h += '<div class="card">' + possH(st("possessionPct"), col, H, A) + xgR + sr("Skott", "totalShots") + sr("Skott på mål", "shotsOnTarget") +
+      (real && ch.bigChanceMissed != null ? srow("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed, col, H, A) : "") + '</div>'
+    var pass = sr("Passningar", "totalPasses") + sr("Lyckade passningar", "accuratePasses") + sr("Passningsprocent", "passPct", function(x){ return Math.round(x * (x <= 1 ? 100 : 1)) + "%" }) + sr("Inlägg", "totalCrosses") + sr("Långa bollar", "totalLongBalls")
+    if (pass) h += '<div class="card"><div class="ct">Passningar</div>' + pass + '</div>'
+    var def = sr("Tacklingar", "totalTackles") + sr("Brytningar", "interceptions") + sr("Rensningar", "totalClearance") + sr("Blockerade skott", "blockedShots") + sr("Räddningar", "saves")
+    if (def) h += '<div class="card"><div class="ct">Försvar</div>' + def + '</div>'
+    var dis = sr("Hörnor", "wonCorners") + sr("Offside", "offsides") + sr("Fouls", "foulsCommitted") + sr("Gula kort", "yellowCards") + sr("Röda kort", "redCards")
+    if (dis) h += '<div class="card"><div class="ct">Övrigt</div>' + dis + '</div>'
+    return h
   }
-  // Översikt: händelserna, sedan statistiken
-  var bx = sum.boxscore && sum.boxscore.teams, sw = bx && bx[0] && bx[0].team && bx[0].team.displayName !== H
-  function st(n){ var x = statOf(sum, n, 0), y = statOf(sum, n, 1); return sw ? [y, x] : [x, y] }
-  var sht = st("totalShots"), son = st("shotsOnTarget"), pos = st("possessionPct"), cor = st("wonCorners"), fo = st("foulsCommitted")
-  h += eventsH(sum, H) + '<div class="sec">Statistik</div>' + xgRow + row("Skott", sht[0], sht[1], sht[0], sht[1]) + row("Skott på mål", son[0], son[1], son[0], son[1])
-  if (real && ch.bigChanceMissed != null) h += row("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed)
-  h += row("Bollinnehav", Math.round(pos[0]) + "%", Math.round(pos[1]) + "%", pos[0], pos[1])
-  if (cor[0] + cor[1]) h += row("Hörnor", cor[0], cor[1], cor[0], cor[1])
-  if (fo[0] + fo[1]) h += row("Frisparkar mot", fo[0], fo[1], fo[0], fo[1])
+  // Översikt: händelserna, toppspelarna och det viktigaste i siffror
+  h += '<div class="card">' + possH(st("possessionPct"), col, H, A) + xgR + sr("Skott", "totalShots") + sr("Skott på mål", "shotsOnTarget") + '</div>'
+  h += eventsH(sum, H) + topH(pl, col, est)
   return h
+}
+// Tabellen i matchen: båda lagen markerade
+function matchTableH(lg, hid, aid){
+  var tabs = TBL[lg]
+  if (!tabs) return '<div class="ld"></div>'
+  if (!tabs.length) return '<div class="empty">Ingen tabell</div>'
+  return '<div class="lgap"></div>' + tableH(lg, tabs, [hid, aid])
 }
 function openMatch(m){
   if (!m) return
@@ -709,6 +841,7 @@ function openMatch(m){
     }).catch(function(){ if (v.isConnected && !v.__sum) v.innerHTML = '<div class="empty">Når inte matchdatan</div>' })
   }
   load()
+  if (!TBL[m.lg]) loadTable(m.lg).then(function(){ if (v.isConnected && v.__sum && S.tab === "t") paint() })
   v.__refresh = function(){ m.__coreT = 0; return load() }
   var poll = setInterval(function(){ var tm = v.__sum && teamsOf(v.__sum); if (!document.hidden && tm && tm.st.type.state !== "post") load() }, 20000)
   v.__stop = function(){ clearInterval(poll) }
@@ -716,14 +849,28 @@ function openMatch(m){
     if (!v.__sum) return
     var b = e.target.closest("[data-tab]")
     if (b){ if (S.tab !== b.dataset.tab){ S.tab = b.dataset.tab; S.sel = -1; S.pl = ""; haptic(); paint() } return }
-    // Tryck på en chans: den markeras. Tryck igen: alla syns.
     b = e.target.closest("[data-si]")
     if (b){ var i = +b.getAttribute("data-si"); S.pl = ""; S.sel = S.sel === i ? -1 : i; haptic(); paint(); return }
-    // Tryck på en spelare: till Skott, med bara hans chanser
+    // Tryck på en spelare: spelarkortet
     b = e.target.closest("[data-pl]")
-    if (b){ S.sel = -1; S.pl = b.dataset.pl; S.plName = b.dataset.pn || ""; S.tab = "s"; haptic(); paint(); v.scrollTo({ top: 0, behavior: "smooth" }) }
+    if (b){
+      var p = (S.players || []).filter(function(x){ return x.id === b.dataset.pl })[0]
+      if (p){ haptic(); openSheet(sheetH(p, S.col, S.est, S.shots || []), function(id){ S.sel = -1; S.pl = id; S.plName = p.n; S.tab = "st"; paint(); v.scrollTo({ top: 0, behavior: "smooth" }) }) }
+    }
   })
 }
+// Kortet glider upp nerifrån. Dra ner eller tryck utanför för att stänga.
+function openSheet(html, onShots){
+  var sh = $("sheet"), pn = sh.querySelector(".panel")
+  pn.innerHTML = '<div class="grab"></div>' + html
+  sh.classList.add("open")
+  sh.onclick = function(e){
+    var b = e.target.closest("[data-showshots]")
+    if (b){ closeSheet(); onShots(b.dataset.showshots); return }
+    if (!e.target.closest(".panel")) closeSheet()
+  }
+}
+function closeSheet(){ $("sheet").classList.remove("open") }
 // ---------- Hämta och rita ----------
 var LOADED = 0
 function refreshHome(){
@@ -843,7 +990,7 @@ document.addEventListener("touchstart", audioOn, { passive: true, once: true })
   var x0, y0, lx, lock = null, top, under, W, hist = []
   document.addEventListener("touchstart", function(e){
     lock = null
-    if (!STACK.length){ lock = "no"; return }
+    if (!STACK.length || $("sheet").classList.contains("open")){ lock = "no"; return }
     var t = e.touches[0]; x0 = lx = t.clientX; y0 = t.clientY; hist = [[x0, Date.now()]]
     W = window.innerWidth; top = current(); under = STACK.length > 1 ? STACK[STACK.length - 2] : HOME
   }, { passive: true })
