@@ -212,6 +212,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;te
 .chr .w s{text-decoration:none;font-size:13px;color:var(--sub);flex:none}
 .chr .x{font-size:13px;color:var(--sub);width:52px;text-align:right}
 .chr .m{font-size:13px;color:var(--sub);width:36px;text-align:right}
+.ct{font-size:13px;color:var(--sub);text-align:center;margin:28px 0 2px}
+.pt{margin-top:20px}
+.chr.sel{background:none;margin:0;padding-left:0;padding-right:0;width:100%;border-top-color:var(--line)}
+.trw.mk2{background:none;margin:0;padding-left:0;padding-right:0;width:100%;border-radius:0;border-top-color:var(--line)}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.bench{border-top:0;padding:8px 0;align-items:flex-start}
+.bench .ic{margin-top:2px}
+.bench .n em{font-style:normal;font-size:13px;color:var(--sub)}
+.bench.r{flex-direction:row-reverse;text-align:right}
+.ks{padding:9px 0}
 #hap{position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 <body>
@@ -522,7 +532,7 @@ function shotsOf(sum){
     if (k === "goal" && (p.text || "").toLowerCase().indexOf("own goal") >= 0) return
     var at = p.participants && p.participants[0] && p.participants[0].athlete
     var m = (p.clock && p.clock.displayValue) || ""
-    out.push({ m: m, min: minOf(m), k: k, who: at ? at.displayName : "", pid: at ? String(at.id) : "", team: p.team ? p.team.displayName : "", x: p.fieldPositionX, y: p.fieldPositionY, x2: p.fieldPosition2X, y2: p.fieldPosition2Y, xg: xg(p) })
+    out.push({ m: m, min: minOf(m), k: k, who: at ? nm(at) : "", pid: at ? String(at.id) : "", team: p.team ? p.team.displayName : "", x: p.fieldPositionX, y: p.fieldPositionY, x2: p.fieldPosition2X, y2: p.fieldPosition2Y, xg: xg(p) })
   })
   return out.sort(function(a, b){ return a.min - b.min })
 }
@@ -568,7 +578,8 @@ function icCard(c){ return '<svg class="ic" viewBox="0 0 16 16"><rect x="4" y="2
 function icSub(){ return '<svg class="ic" viewBox="0 0 16 16"><path d="M5 13V3.5M2 6.5l3-3 3 3" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 3v9.5M8 9.5l3 3 3-3" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
 function icIn(){ return '<svg class="ic" viewBox="0 0 16 16"><path d="M8 13V3.5M4.5 7l3.5-3.5L11.5 7" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
 function icOut(){ return '<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="var(--bg)"/><path d="M8 3v9.5M4.5 9l3.5 3.5L11.5 9" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
-function nm(a){ return (a && (a.shortName || a.displayName)) || "" }
+function sur(n){ var t = String(n || "").trim().split(/\s+/); return t.length > 1 ? t.slice(1).join(" ") : t[0] || "" }
+function nm(a){ return !a ? "" : a.lastName || sur(a.displayName) }
 
 // Skottkarta: hemmalaget till vänster, som i rubriken. Varje chans har en stor yta att trycka på.
 function pitchH(list, H, col, hit, sel){
@@ -605,7 +616,7 @@ function eventsH(sum, H){
     var body = '<span class="s ' + (team === H ? "h" : "a") + '">' + ic + '<span class="t"><span>' + escH(name) + '</span>' + (small ? '<small>' + escH(small) + '</small>' : "") + '</span></span>'
     rows.push('<div class="ev">' + (team === H ? body + '<span class="m">' + escH(m) + '</span><span></span>' : '<span></span><span class="m">' + escH(m) + '</span>' + body) + '</div>')
   })
-  return rows.length ? '<div class="sec">Händelser</div><div class="evs">' + rows.reverse().join("") + '</div>' : ""
+  return rows.length ? '<div class="evs">' + rows.reverse().join("") + '</div>' : ""
 }
 
 // Uppställning: båda lagen på en stående plan. Hemmalaget nerifrån, bortalaget uppifrån.
@@ -655,7 +666,6 @@ function lineupH(sum, col, sel){
         var b = ""
         if (g) b += '<span class="bd g">' + icBall("var(--fg)").replace('class="ic"', 'class="ic" style="width:14px;height:14px;background:var(--bg);border-radius:50%"') + '</span>'
         if (rc || yc) b += '<i class="bd c" style="background:' + (rc ? "var(--red)" : "var(--yellow)") + '"></i>'
-        if (p.subbedOut && subMin[id + "o"]) b += '<span class="bm">' + escH(subMin[id + "o"]) + '</span>'
         if (p.subbedOut) b += '<span class="bd o">' + icOut().replace('class="ic"', 'class="ic" style="width:14px;height:14px"') + '</span>'
         h += '<button class="pl' + (sel && sel !== id ? " dim" : "") + '" data-pl="' + escH(id) + '" data-pn="' + escH(nm(p.athlete)) + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%">' +
           '<span class="ph" style="--tc:' + c + ';color:' + inkOf(c) + '">' + escH(p.jersey || "") + b + '</span>' +
@@ -667,16 +677,15 @@ function lineupH(sum, col, sel){
   var out = '<div class="lteam"><span>' + escH(top.team.displayName) + '</span><span>' + escH(top.formation || "") + '</span></div>' +
     '<div class="lp">' + lines + h + '</div>' +
     '<div class="lteam"><span>' + escH(bot.team.displayName) + '</span><span>' + escH(bot.formation || "") + '</span></div>'
-  // Inbytta spelare
-  var inn = []
-  ro.forEach(function(t){ (t.roster || []).forEach(function(p){ if (!p.starter && p.subbedIn) inn.push({ p: p, team: t.team.displayName }) }) })
-  if (inn.length){
-    inn.sort(function(a, b){ return minOf(subMin[a.p.athlete.id + "i"]) - minOf(subMin[b.p.athlete.id + "i"]) })
-    out += '<div class="sec">Inbytta</div>' + inn.map(function(o){
-      var id = String(o.p.athlete.id)
-      return '<button class="bench" data-pl="' + escH(id) + '" data-pn="' + escH(nm(o.p.athlete)) + '">' + icIn() + '<span class="n"><span>' + escH(nm(o.p.athlete)) + '</span><small>' + escH(subFor[o.p.athlete.id] ? "för " + subFor[o.p.athlete.id] + ", " : "") + escH(o.team) + '</small></span><span class="m">' + escH(subMin[id + "i"] || "") + '</span></button>'
+  // Inbytta: hemmalaget till vänster, bortalaget till höger, som händelserna
+  function subs(t, right){
+    return (t.roster || []).filter(function(p){ return !p.starter && p.subbedIn }).sort(function(a, b){ return minOf(subMin[a.athlete.id + "i"]) - minOf(subMin[b.athlete.id + "i"]) }).map(function(p){
+      var id = String(p.athlete.id), f = subFor[p.athlete.id]
+      return '<button class="bench' + (right ? " r" : "") + '" data-pl="' + escH(id) + '">' + icIn() + '<span class="n"><span>' + escH(nm(p.athlete)) + ' <em>' + escH(subMin[id + "i"] || "") + '</em></span>' + (f ? '<small>' + escH(f) + '</small>' : "") + '</span></button>'
     }).join("")
   }
+  var bl = subs(bot), tl = subs(top, true)
+  if (bl || tl) out += '<div class="sec">Inbytta</div><div class="bgrid"><div>' + bl + '</div><div>' + tl + '</div></div>'
   return out
 }
 // Målskyttar under resultatet, per lag
@@ -708,27 +717,23 @@ function playersOf(sum, px){
 }
 function inkOf(c){ var m = String(c).match(/^#([0-9a-f]{6})$/i); return m && lum(m[1]) < 0.16 ? "#fff" : "#000" }
 function face(p, c){ return '<span class="fc" style="--tc:' + c + ';color:' + inkOf(c) + '">' + escH(p.j) + '</span>' }
-// Toppspelare: de som gjort mest framåt, och båda målvakterna
+// Toppspelare: de som gjort mest framåt
 function topH(pl, col, est){
   var att = pl.filter(function(p){ return !p.gk }).map(function(p){ var s = p.s; return { p: p, v: (s.totalGoals || 0) * 10 + (s.goalAssists || 0) * 6 + (s.shotsOnTarget || 0) * 2 + (p.xg || 0) * 3 + (s.totalShots || 0) * .5 } })
     .filter(function(o){ return o.v > 0 }).sort(function(a, b){ return b.v - a.v }).slice(0, 3)
   var gks = pl.filter(function(p){ return p.gk })
   function cell(v, l){ return '<span class="tv"><b>' + v + '</b><small>' + l + '</small></span>' }
-  function row(p, cells){ return '<button class="tp" data-pl="' + escH(p.id) + '">' + face(p, col[p.team]) + '<span class="n"><span>' + escH(p.n) + '</span><small>' + escH(p.team) + '</small></span>' + cells + '</button>' }
+  function row(p, cells){ return '<button class="tp" data-pl="' + escH(p.id) + '">' + face(p, col[p.team]) + '<span class="n"><span>' + escH(p.sn) + '</span><small>' + escH(p.team) + '</small></span>' + cells + '</button>' }
   var h = ""
   if (att.length) h += '<div class="sec">Toppspelare</div>' + att.map(function(o){ var s = o.p.s; return row(o.p, cell(s.totalGoals || 0, "mål") + cell(s.goalAssists || 0, "assist") + cell(o.p.xg != null ? nf(o.p.xg, 2) : (s.shotsOnTarget || 0), o.p.xg != null ? "xG" : "på mål")) }).join("")
-  if (gks.length) h += '<div class="sec">Målvakter</div>' + gks.map(function(p){ return row(p, cell(p.s.saves || 0, "räddningar") + cell(p.s.goalsConceded || 0, "insläppta")) }).join("")
   return h
 }
-// Statistikrad: det högre värdet får lagets färg
+// Statistikrad: två tunna staplar mot varandra, laget som leder får sin färg
 function srow(lab, a, b, va, vb, col, H, A, fmt){
   fmt = fmt || function(x){ return x }
-  function v(x, on, c){ return '<span class="sv' + (on ? " on" : "") + '"' + (on ? ' style="background:' + c + '"' : "") + '>' + fmt(x) + '</span>' }
-  return '<div class="sr">' + v(a, va > vb, col[H]) + '<span class="sl">' + lab + '</span>' + v(b, vb > va, col[A]) + '</div>'
-}
-function possH(p, col, H, A){
-  var a = Math.round(p[0]), b = Math.round(p[1]); if (!(a + b)) return ""
-  return '<div class="sl0">Bollinnehav</div><div class="pos"><span style="flex:' + a + ';background:' + col[H] + '">' + a + '%</span><span style="flex:' + b + ';background:' + col[A] + '">' + b + '%</span></div>'
+  var t = va + vb, p = t ? va / t : 0.5
+  return '<div class="ks"><div class="kv"><span>' + fmt(a) + '</span><span>' + lab + '</span><span>' + fmt(b) + '</span></div><div class="kb">' +
+    '<i style="width:' + Math.round(p * 100) + '%;background:' + (va > vb ? col[H] : "var(--pl)") + '"></i><i style="background:' + (vb > va ? col[A] : "var(--pl)") + '"></i></div></div>'
 }
 // Spelarkortet: allt vi vet om spelaren i den här matchen
 function sheetH(p, col, est, shots){
@@ -796,19 +801,20 @@ function matchH(sum, S){
       var on = !hit || hit(x), c = on ? col[x.team] : "var(--sub2)"
       return '<button class="chr' + (on ? "" : " dim") + (S.sel === x.i ? " sel" : "") + '" data-si="' + x.i + '">' + sym(x.k, x.xg, c) + '<span class="w"><span class="n">' + escH(x.who) + '</span><s>' + WORD[x.k] + '</s></span><span class="x">' + est + nf(x.xg, 2) + '</span><span class="m">' + escH(x.m) + '</span></button>'
     }).join("")
-    h += (sh.length ? '<div class="card"><div class="pt"><span><i class="td" style="background:' + col[H] + '"></i>' + escH(tm.h.team.shortDisplayName || H) + '</span><span>' + escH(tm.a.team.shortDisplayName || A) + '<i class="td" style="background:' + col[A] + ';margin:0 0 1px 9px"></i></span></div>' + pitchH(sh, H, col, hit, S.sel) + '<div class="det">' + det + '</div><div class="key">' + k("goal", "Mål") + k("on", "Räddad") + k("post", "Stolpe") + k("blk", "Blockerad") + k("off", "Utanför") + '</div></div><div class="sec">Alla skott</div>' + list : "")
-    h += '<div class="card">' + possH(st("possessionPct"), col, H, A) + xgR + sr("Skott", "totalShots") + sr("Skott på mål", "shotsOnTarget") +
-      (real && ch.bigChanceMissed != null ? srow("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed, col, H, A) : "") + '</div>'
-    var pass = sr("Passningar", "totalPasses") + sr("Lyckade passningar", "accuratePasses") + sr("Passningsprocent", "passPct", function(x){ return Math.round(x * (x <= 1 ? 100 : 1)) + "%" }) + sr("Inlägg", "totalCrosses") + sr("Långa bollar", "totalLongBalls")
-    if (pass) h += '<div class="card"><div class="ct">Passningar</div>' + pass + '</div>'
-    var def = sr("Tacklingar", "totalTackles") + sr("Brytningar", "interceptions") + sr("Rensningar", "totalClearance") + sr("Blockerade skott", "blockedShots") + sr("Räddningar", "saves")
-    if (def) h += '<div class="card"><div class="ct">Försvar</div>' + def + '</div>'
-    var dis = sr("Hörnor", "wonCorners") + sr("Offside", "offsides") + sr("Fouls", "foulsCommitted") + sr("Gula kort", "yellowCards") + sr("Röda kort", "redCards")
-    if (dis) h += '<div class="card"><div class="ct">Övrigt</div>' + dis + '</div>'
+    if (sh.length) h += '<div class="lgap"></div>' + xgR + '<div class="pt"><span><i class="td" style="background:' + col[H] + '"></i>' + escH(tm.h.team.shortDisplayName || H) + '</span><span>' + escH(tm.a.team.shortDisplayName || A) + '<i class="td" style="background:' + col[A] + ';margin:0 0 1px 9px"></i></span></div>' + pitchH(sh, H, col, hit, S.sel) + '<div class="det">' + det + '</div><div class="key">' + k("goal", "Mål") + k("on", "Räddad") + k("post", "Stolpe") + k("blk", "Blockerad") + k("off", "Utanför") + '</div><div class="sec">Alla skott</div>' + list
+    function grp(t, rows){ return rows ? '<div class="ct">' + t + '</div>' + rows : "" }
+    function cnt(k2){ var a = 0, b = 0; sh.forEach(function(x){ if (x.k === k2){ if (x.team === H) a++; else b++ } }); return [a, b] }
+    var off = cnt("off"), blk = cnt("blk"), wood = cnt("post")
+    h += grp("Skott", sr("Totalt", "totalShots") + sr("Skott på mål", "shotsOnTarget") + (sh.length ? srow("Utanför", off[0], off[1], off[0], off[1], col, H, A) + srow("Blockerade", blk[0], blk[1], blk[0], blk[1], col, H, A) + (wood[0] + wood[1] ? srow("Stolpe eller ribba", wood[0], wood[1], wood[0], wood[1], col, H, A) : "") : "") +
+      (real && ch.bigChanceMissed != null ? srow("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed, col, H, A) : ""))
+    h += grp("Spel", sr("Bollinnehav", "possessionPct", function(x){ return Math.round(x) + "%" }) + sr("Passningar", "totalPasses") + sr("Passningsprocent", "passPct", function(x){ return Math.round(x * (x <= 1 ? 100 : 1)) + "%" }) + sr("Inlägg", "totalCrosses"))
+    h += grp("Försvar", sr("Tacklingar", "totalTackles") + sr("Brytningar", "interceptions") + sr("Rensningar", "totalClearance") + sr("Räddningar", "saves"))
+    h += grp("Övrigt", sr("Hörnor", "wonCorners") + sr("Offside", "offsides") + sr("Fouls", "foulsCommitted") + sr("Gula kort", "yellowCards") + sr("Röda kort", "redCards"))
     return h
   }
   // Översikt: händelserna, toppspelarna och det viktigaste i siffror
-  h += '<div class="card">' + possH(st("possessionPct"), col, H, A) + xgR + sr("Skott", "totalShots") + sr("Skott på mål", "shotsOnTarget") + '</div>'
+  h += '<div class="lgap"></div>' + xgR + sr("Skott", "totalShots") + sr("Skott på mål", "shotsOnTarget") + sr("Bollinnehav", "possessionPct", function(x){ return Math.round(x) + "%" }) +
+    (real && ch.bigChanceMissed != null ? srow("Missade stora chanser", ch.bigChanceMissed, ca.bigChanceMissed, ch.bigChanceMissed, ca.bigChanceMissed, col, H, A) : "")
   h += eventsH(sum, H) + topH(pl, col, est)
   return h
 }
