@@ -21,7 +21,10 @@ button{all:unset;cursor:pointer;color:#fff;min-height:44px;display:flex;align-it
 button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#999}
 .km{width:24px;height:24px;border-radius:50%;background:#5DCAA5;color:#000;display:grid;place-items:center;font-size:13px;pointer-events:none}
 .st{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #000;cursor:grab}
-.ed{width:44px;height:44px;display:grid;place-items:center;cursor:grab}.ed::after{content:"";width:24px;height:24px;border-radius:50%;background:#000;border:4px solid #5DCAA5;box-sizing:border-box}
+.ed{width:60px;height:60px;display:grid;place-items:center;cursor:grab}.ed::after{content:"";width:36px;height:36px;border-radius:50%;background:#fff;border:7px solid #5DCAA5;outline:3px solid #000;box-sizing:border-box}
+.editing .km{display:none}
+[hidden]{display:none!important}
+#gm{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;cursor:pointer}#gm:focus-visible{outline:2px solid #fff}
 .me{width:18px;height:18px;border-radius:50%;background:#378ADD;border:3px solid #fff}
 .maplibregl-ctrl-attrib{font-size:11px;background:#000a!important;color:#999!important}.maplibregl-ctrl-attrib a{color:#999}
 .maplibregl-ctrl-attrib-button{filter:invert(1)}
@@ -31,11 +34,12 @@ button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#99
 <div id="foot">
 <div class="r"><span id="len" aria-live="polite">Hämtar din plats</span><span id="info" class="g"></span></div>
 <div class="r"><button id="next">Nästa förslag</button><button id="edit">Redigera</button><button id="ran">Jag sprang den</button></div>
+<div class="r"><a id="gm" target="_blank" rel="noopener noreferrer" hidden>Öppna i Google Maps</a></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
-const V='3',$=i=>document.getElementById(i);
+const V='4',$=i=>document.getElementById(i);
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('run.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('run.'+k,JSON.stringify(v))}catch{}}};
 const W={pass:[['lugnt','ett lugnt pass'],['intervaller','intervaller'],['snabbt','ett snabbt pass']],km:[5,8,10,12,15,18,20].map(k=>[k,k+' km']),feel:[['vatten','längs vattnet'],['tyst','där det är tyst'],['upplyst','där det är upplyst'],['grus','på grus']],streets:[['nya','nya gator'],['kan','gator jag kan']]};
 const sel=Object.assign({pass:'lugnt',km:10,feel:'vatten',streets:'nya'},mem.get('sel',{}));
@@ -65,8 +69,11 @@ const say=(a,b='')=>{$('len').textContent=a;$('info').textContent=b};
 const pct=v=>Math.round(v*100)+' % ';
 function ask(){if(!start)return;busy=true;setEdit(false);say('Letar rundor');startM.setLngLat(start).addTo(map);worker.postMessage({t:'find',job:++job,lon:start[0],lat:start[1],...sel,run:mem.get('keys',[])})}
 function dist(a,b){const k=Math.cos(a[1]*Math.PI/180);return Math.hypot((a[0]-b[0])*111.32*k,(a[1]-b[1])*110.574)}
+// Google Maps tar högst nio punkter mellan start och mål, så rundan delas i tio lika långa bitar
+function gmaps(R){const c=p=>p[1].toFixed(5)+','+p[0].toFixed(5),P=[];let d=0,k=1;for(let i=1;i<R.line.length&&k<10;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(k<10&&d+l>=R.km*k/10){const f=(R.km*k/10-d)/l;P.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);k++}d+=l}
+ return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+c(R.line[0])+'&destination='+c(R.line[0])+'&waypoints='+encodeURIComponent(P.map(c).join('|'))}
 function draw(fit){
- if(!ready)return;const R=routes[cur];marks.forEach(m=>m.remove());marks=[];map.getSource('rt').setData(R?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:R.line}}:empty);if(!R)return;
+ if(!ready)return;const R=routes[cur];marks.forEach(m=>m.remove());marks=[];map.getSource('rt').setData(R?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:R.line}}:empty);$('gm').hidden=!R;if(!R)return;$('gm').href=gmaps(R);
  let d=0,n=1;for(let i=1;i<R.line.length;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(d+l>=n&&n<R.km-.3){const f=(n-d)/l;marks.push(new maplibregl.Marker({element:el('km',n)}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map));n++}d+=l}
  startM.getElement().style.zIndex=2;
  const f=sel.feel;say(R.km.toFixed(1).replace('.',',')+' km',{vatten:pct(R.water)+'vid vatten',tyst:pct(R.quiet)+'lugna vägar',upplyst:pct(R.lit)+'upplyst',grus:pct(R.soft)+'grus'}[f]);
@@ -74,7 +81,7 @@ function draw(fit){
  if(fit){const b=new maplibregl.LngLatBounds();R.line.forEach(p=>b.extend(p));map.fitBounds(b,{padding:36,duration:500})}
  $('ran').textContent='Jag sprang den';$('ran').className='';
 }
-function setEdit(v){editing=v;$('edit').textContent=v?'Klar':'Redigera';$('edit').className=v?'on':'';eds.forEach(m=>m.remove());eds=[];const R=routes[cur];if(v&&R)R.wp.forEach((p,i)=>{const m=new maplibregl.Marker({element:el('ed'),draggable:true}).setLngLat(p).addTo(map);m.getElement().style.zIndex=3;m.on('dragend',()=>{const q=m.getLngLat();worker.postMessage({t:'edit',job,r:cur,i,lon:q.lng,lat:q.lat})});eds.push(m)})}
+function setEdit(v){editing=v;$('map').classList.toggle('editing',v);$('edit').textContent=v?'Klar':'Redigera';$('edit').className=v?'on':'';eds.forEach(m=>m.remove());eds=[];const R=routes[cur];if(v&&R)R.wp.forEach((p,i)=>{const m=new maplibregl.Marker({element:el('ed'),draggable:true}).setLngLat(p).addTo(map);m.getElement().style.zIndex=3;m.on('dragend',()=>{const q=m.getLngLat();worker.postMessage({t:'edit',job,r:cur,i,lon:q.lng,lat:q.lat})});eds.push(m)})}
 worker.onmessage=({data:m})=>{if(m.job!==job)return;
  if(m.t==='fel'){busy=false;console.log(m.detail);routes=[];draw();say(m.text);return}
  if(m.t==='routes'){busy=false;routes=m.routes;cur=0;draw(true)}
