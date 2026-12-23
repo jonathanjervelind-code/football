@@ -25,7 +25,7 @@ const KARTA = (() => {
     fill('hus', 'building', '#ddd6ca', null, 13.5),
     text('gatunamn', 'transportation_name', 13, '#5a5650', null, { 'symbol-placement': 'line' }, 13.8),
     text('vattennamn', 'water_name', 14, blue, ['==', ['geometry-type'], 'Point']),
-    text('platser', 'poi', 13, '#55743f', cls('park', 'castle', 'beach', 'golf', 'campsite', 'drinking_water', 'toilets', 'harbor', 'stadium', 'museum', 'attraction', 'garden'), { 'text-padding': 14 }, 13.8),
+    text('platser', 'poi', 13, '#55743f', cls('park', 'castle', 'beach', 'golf', 'campsite', 'harbor', 'stadium', 'museum', 'attraction', 'garden'), { 'text-padding': 14 }, 13.8),
     text('omraden', 'place', 14, black, cls('suburb', 'neighbourhood', 'quarter', 'hamlet', 'village', 'island', 'isolated_dwelling'), {}, 11), text('orter', 'place', 17, black, cls('city', 'town'), { 'text-font': ['Noto Sans Bold'] }, 5),
   ] };
 })();
