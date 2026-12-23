@@ -11,7 +11,7 @@
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#f8f6f0;color:var(--ink);font:17px/1.4 -apple-system,Inter,system-ui,sans-serif;font-kerning:normal;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-body{position:fixed;inset:0}@media(display-mode:standalone){body::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top)*1.35);background:linear-gradient(rgba(20,20,19,.42),rgba(20,20,19,.2) 55%,transparent);z-index:3;pointer-events:none}}#matt{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)}
+body{position:fixed;inset:0}#matt{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)}
 #map{position:absolute;inset:0;background:#f8f6f0}
 button,a.b{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center;white-space:nowrap}
 button:focus-visible,a.b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.on{color:var(--ink)!important}.g{color:var(--dim)}
@@ -86,10 +86,10 @@ body.running #tips,body.editing #tips,body:not(.editing) #flip,body:not(.editing
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=42"></script>
+<script src="style.js?v=43"></script>
 <script>
 {
-const V='42',$=i=>document.getElementById(i),B=document.body.classList;
+const V='43',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -99,7 +99,8 @@ let sel={pass:'lugnt',km:10,feel:'land',streets:'nya'},keys=[],saved=[],logg=[];
 let start=null,manual=false,me=null,routes=[],cur=0,editing=false,running=0,job=0,marks=[],eds=[],ready=false,busy=false,touched=0,lock=null,guess=false,fixAt=0,denied=false,fresh=true,angra=0;
 // Appen på hemskärmen: ligger kartan under statusraden ska den fylla hela skärmen, annars exakt den yta som finns
 const hemma=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
-const hojden=()=>{const b=document.body,full=hemma()&&$('matt').offsetHeight>20&&window.innerWidth<window.innerHeight;b.style.bottom=full?'auto':'';b.style.height=full?Math.max(window.innerHeight,screen.height)+'px':''};
+// iPhone uppger ibland en för kort höjd här, och marginalen upptill kan dyka upp först en stund efter start. Därför mäts det om.
+const hojden=()=>{const b=document.body,h=document.documentElement,full=hemma()&&$('matt').offsetHeight>20&&window.innerWidth<window.innerHeight,v=full?Math.max(window.innerHeight,screen.height)+'px':'',nytt=b.style.height!==v;b.style.height=h.style.height=v;b.style.bottom=full?'auto':'';b.style.position=full?'absolute':'';if(full)scrollTo(0,0);return nytt};
 const HH=()=>document.body.offsetHeight||window.innerHeight;hojden();
 // Panelen: 0 = bara en rad, 1 = halva, 2 = hela. Dra, eller tryck på handtaget.
 const S=$('sheet');let step=1,vis=0;
@@ -116,7 +117,7 @@ const to=(n,refit)=>{if(running)n=0;step=n;B.toggle('full',n===2);B.toggle('half
  S.addEventListener('touchstart',e=>e.touches.length===1&&down(e.touches[0].clientY,e.target,e.touches[0].clientX),{passive:true});S.addEventListener('touchmove',e=>move(e.touches[0].clientY,e,e.touches[0].clientX),{passive:false});S.addEventListener('touchend',up);S.addEventListener('touchcancel',up);
  S.addEventListener('mousedown',e=>down(e.clientY,e.target));addEventListener('mousemove',e=>move(e.clientY,e));addEventListener('mouseup',up);
  S.addEventListener('click',e=>{if(Date.now()-(S.dataset.drag||0)<80){e.stopPropagation();e.preventDefault()}},true);
- $('grip').onclick=()=>to(step===2?0:step+1,true);addEventListener('resize',()=>{hojden();map.resize();to(step)})}
+ $('grip').onclick=()=>to(step===2?0:step+1,true);const matom=()=>{if(hojden()){map.resize();to(step);if(routes[cur]&&!running&&step<2)fit(routes[cur])}};addEventListener('resize',()=>{hojden();map.resize();to(step)});for(const t of [0,60,250,700,1500,3000])setTimeout(matom,t);for(const n of ['pageshow','focus','orientationchange'])addEventListener(n,()=>{matom();setTimeout(matom,400)});document.addEventListener('visibilitychange',()=>setTimeout(matom,200))}
 const showSel=()=>{for(const k in W){$(k).value=sel[k];$(k).previousElementSibling.textContent=word(k,sel[k])}};
 for(const k in W){const s=$(k);for(const [v,t] of W[k])s.add(new Option(t,v));s.onchange=()=>{sel={...sel,[k]:k==='km'?+s.value:s.value};showSel()}}
 // Plus-kortet: berätta hur du vill springa, så kommer nya rundor
