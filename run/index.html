@@ -10,6 +10,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#fff;color:#fff;font:17px/1.5 -apple-system,Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{position:fixed;inset:0}
 #map{position:absolute;inset:0;background:#fff}
 button,a.b{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 button:focus-visible,a.b:focus-visible{outline:2px solid #5DCAA5;outline-offset:2px}.on{color:#5DCAA5!important}.g{color:#999}
@@ -54,10 +55,10 @@ h2{font-size:17px;font-weight:400;color:#999;margin:22px 0 4px}#body p{margin:8p
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=6"></script>
+<script src="style.js?v=7"></script>
 <script>
 {
-const V='6',$=i=>document.getElementById(i),B=document.body.classList;
+const V='7',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -92,7 +93,7 @@ map.on('style.load',()=>{
  const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';for(const [w,k] of [[19,LILA],[8,'#fff']]){x.lineWidth=w;x.strokeStyle=k;x.beginPath();x.moveTo(17,12);x.lineTo(31,24);x.lineTo(17,36);x.stroke()}
  map.addImage('pil',x.getImageData(0,0,48,48),{pixelRatio:2});
  map.addLayer({id:'pil',type:'symbol',source:'rt',layout:{'symbol-placement':'line','symbol-spacing':70,'icon-image':'pil','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map'}});
- const a=document.querySelector('.maplibregl-ctrl-attrib');a&&a.classList.remove('maplibregl-compact-show');
+ map.once('idle',()=>{const a=document.querySelector('.maplibregl-ctrl-attrib');a&&(a.classList.remove('maplibregl-compact-show'),a.removeAttribute('open'))});
  map.addImage('vat',RANDER,{pixelRatio:2});try{hojdkurvor(map)}catch(e){console.log('höjd',''+e)}
  ready=true;draw(!running);if(running)follow(true)});map.on('styleimagemissing',()=>{});
 const el=(c,t='')=>{const d=document.createElement('div');d.className=c;d.textContent=t;return d};
@@ -133,7 +134,7 @@ $('edit').onclick=()=>{if(busy||!routes.length)return;setEdit(!editing);if(editi
 $('loc').onclick=()=>{touched=0;if(me)map.easeTo({center:me,zoom:Math.max(map.getZoom(),15),offset:[0,-vis/2],duration:600});else say('Hittar inte din plats')};
 // Sparade rundor
 $('save').onclick=async()=>{const R=routes[cur];if(!R)return;const i=isSaved(R);if(i>=0)saved.splice(i,1);else saved.unshift({at:Date.now(),sel:{...sel},route:JSON.parse(JSON.stringify(R))});const ok=await kv.set('saved',saved);draw();if(!ok)say('Kunde inte spara på telefonen')};
-function list(){const L=$('list');L.textContent='';if(!saved.length){const p=document.createElement('p');p.textContent='Tryck på Spara under en runda så hamnar den här.';L.append(p);return}
+function list(){const L=$('list');L.textContent='';if(!saved.length){const p=document.createElement('p');p.textContent='Tryck på bokmärket så hamnar rundan här.';L.append(p);return}
  for(const s of saved){const r=el('r'),o=document.createElement('button'),x=document.createElement('button');o.textContent=`${num(s.route.km)} ${word('feel',s.sel.feel)}, ${new Date(s.at).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})}`;x.textContent='Ta bort';x.className='g';
   o.onclick=()=>{sel={...s.sel};showSel();routes=[JSON.parse(JSON.stringify(s.route))];cur=0;start=routes[0].line[0];manual=true;setEdit(false);to(1);draw(true);keep();restore()};
   x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';x.className='on';setTimeout(()=>{x.textContent='Ta bort';x.className='g'},3000);return}saved.splice(saved.indexOf(s),1);kv.set('saved',saved);list();draw()};r.append(o,x);L.append(r)}}
