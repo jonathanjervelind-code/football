@@ -3,18 +3,21 @@ on:
   workflow_dispatch:
   push:
     paths: [run/build.py, .github/workflows/run-karta.yml]
+# Bygget får bara läsa. Bara det korta steget sist får skriva, och det kör ingen hämtad kod.
 permissions:
-  contents: write
+  contents: read
 jobs:
   bygg:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install osmium numpy pillow
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install osmium==4.4.0 numpy==2.5.5 pillow==13.0.0
       - id: vecka
         run: echo "v=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
       - id: sverige
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: /tmp/s.pbf
           key: sverige-${{ steps.vecka.outputs.v }}
@@ -29,6 +32,24 @@ jobs:
               d=json.loads(l.strip('\x1e\n ') or '{}')
               if d.get('geometry',{}).get('type')=='Point' and d['properties'].get('name'): print(*d['geometry']['coordinates'],d['properties']['name'],d['properties'].get('place',''),sep='\t')" > /tmp/$r.osm.pbf.orter; wc -l /tmp/$r.osm.pbf.orter; done
           rm -rf run/d && python run/build.py run/d /tmp/kalmar.osm.pbf /tmp/stockholm.osm.pbf && du -sh run/d
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: karta
+          path: run/d
+          retention-days: 1
+  spara:
+    needs: bygg
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rm -rf run/d
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: karta
+          path: run/d
       - run: |
+          test -z "$(find run/d -type f ! -name '*.json')" && test -s run/d/index.json && test -s run/d/leder.json && test -s run/d/platser.json
           git config user.name karta && git config user.email karta@users.noreply.github.com
           git add run/d && git commit -m "Ny kartdata" && git pull --rebase && git push || echo "Inget nytt"
