@@ -39,6 +39,7 @@ class Grid:
         return int(s.a[y, x]) if 0 <= x < s.w and 0 <= y < s.h else 0
 # Leder: vandring, motionsspår och mtb
 NAMN = re.compile(r"elljus|eljus|motionssp|motionssling|vandringsled|naturstig|kulturstig|slingan\b|leden\b|joggings|löpars|strövst", re.I)
+GEN = re.compile(r"(kommunalt )?(elljus|eljus|motions)(spår|slinga|slingan|spåret)", re.I)
 LED = {"hiking": "vandring", "foot": "vandring", "walking": "vandring", "running": "motion", "fitness_trail": "motion", "mtb": "mtb"}
 class Rel(osmium.SimpleHandler):
     def __init__(s): super().__init__(); s.rel = {}; s.of = collections.defaultdict(list)
@@ -93,7 +94,7 @@ def slingor(ways):
 def km(p): return sum(math.hypot((a[0] - b[0]) * 111.32 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 110.574) for a, b in zip(p, p[1:]))
 class H(osmium.SimpleHandler):
     def __init__(s, grid, rel):
-        super().__init__(); s.rel = rel; s.led = collections.defaultdict(list); s.g = grid; s.lys = []; s.namn = collections.defaultdict(list); s.stat = collections.Counter(); s.idx = {}; s.water = set(); s.loud = set(); s.ways = []
+        super().__init__(); s.rel = rel; s.led = collections.defaultdict(list); s.g = grid; s.lys = []; s.gen = set(); s.namn = collections.defaultdict(list); s.stat = collections.Counter(); s.idx = {}; s.water = set(); s.loud = set(); s.ways = []
     def pts(s, nodes): return [(n.lon, n.lat) for n in nodes if n.location.valid()]
     def way(s, w):
         if w.id in s.rel.of:
@@ -119,7 +120,8 @@ class H(osmium.SimpleHandler):
             n = t.get("name", ""); i = len(s.ways); s.ways.append((CLS[h], f, p))
             # spår och leder som är ritade på kartan men inte samlade som en led
             if w.id not in s.rel.of and CLS[h] in (0, 1, 2, 4, 5):
-                if n and NAMN.search(n): s.namn[n].append(i)
+                if GEN.fullmatch(n.strip()): s.lys.append(i); s.gen.add(i)
+                elif n and NAMN.search(n): s.namn[n].append(i)
                 elif t.get("lit") == "yes" and (f & 1 or h in ("path", "track")): s.lys.append(i)
     def area(s, a):
         t = a.tags; k = {t.get("landuse"), t.get("natural"), t.get("leisure"), t.get("amenity")}
@@ -144,13 +146,24 @@ for f in FILES:
     def ort(p):
         b = min(orter, key=lambda o: km([p, o[:2]]), default=None); return b[2] if b and km([p, b[:2]]) < 3.5 else ""
     relnod = {q for i, ps in h.led.items() if rel.rel[i][1] != "mtb" for p in ps for q in p}; extra = set(); nya = []
+    kvar = set(h.gen)
     for g, ids in slingor([(i, h.ways[i][2]) for i in h.lys]):
         L = sum(map(km, g)); pts = [q for p in g for q in p]
         if not .8 <= L <= 12 or sum(q in relnod for q in pts) > .25 * len(pts): continue
         v = [h.g.at(*q) for q in pts]
-        if sum(1 for x in v if x & 2) < .45 * len(v) or sum(1 for x in v if x & 4) > .4 * len(v): continue
+        if not ids & h.gen and sum(1 for x in v if x & 2) < .45 * len(v) or sum(1 for x in v if x & 4) > .4 * len(v): continue
+        kvar -= ids
         mid = (sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)); o = ort(mid)
         led.append({"n": (o + " elljusspår").strip().capitalize() if not o else o + " elljusspår", "t": "motion", "km": round(L, 1), "rund": True, "g": [[[round(x, 5), round(y, 5)] for x, y in simp(p)] for p in g]}); extra |= ids; nya.append((led[-1]["n"], round(L, 1)))
+    # namngivna spår som inte sluter sig till en slinga, grupperade per plats
+    kvar = sorted(kvar); hop = []
+    for i in kvar:
+        p = h.ways[i][2]; tr = [x for x in hop if any(km([a, b]) < .4 for a in (p[0], p[-1], p[len(p) // 2]) for j in x for b in (h.ways[j][2][0], h.ways[j][2][-1], h.ways[j][2][len(h.ways[j][2]) // 2]))]
+        hop = [x for x in hop if x not in tr] + [[i] + [j for x in tr for j in x]]
+    for x in hop:
+        ps = [h.ways[i][2] for i in x]; L = sum(map(km, ps))
+        if L < .5: continue
+        n = (ort(ps[0][0]) + " motionsspår").strip(); led.append({"n": n[0].upper() + n[1:], "t": "motion", "km": round(L, 1), "rund": False, "g": [[[round(a, 5), round(b, 5)] for a, b in simp(p)] for p in ps]}); extra |= set(x); nya.append((n, round(L, 1)))
     redan = {l["n"].lower() for l in led}
     for n, ids in h.namn.items():
         ps = [h.ways[i][2] for i in ids]; L = sum(map(km, ps))
