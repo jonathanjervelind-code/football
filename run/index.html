@@ -23,7 +23,7 @@ button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#99
 .st{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #000;cursor:grab}
 .ed{width:44px;height:44px;display:grid;place-items:center;cursor:grab}.ed::after{content:"";width:24px;height:24px;border-radius:50%;background:#000;border:4px solid #5DCAA5;box-sizing:border-box}
 .me{width:18px;height:18px;border-radius:50%;background:#378ADD;border:3px solid #fff}
-.maplibregl-ctrl-attrib{font-size:11px;background:#000a!important;color:#999}.maplibregl-ctrl-attrib a{color:#999}
+.maplibregl-ctrl-attrib{font-size:11px;background:#000a!important;color:#999!important}.maplibregl-ctrl-attrib a{color:#999}
 .maplibregl-ctrl-attrib-button{filter:invert(1)}
 </style></head><body>
 <div id="say">I dag springer jag <span class="w"><span></span><select id="pass" aria-label="Pass"></select></span> på <span class="w"><span></span><select id="km" aria-label="Distans"></select></span> <span class="w"><span></span><select id="feel" aria-label="Känsla"></select></span> och helst på <span class="w"><span></span><select id="streets" aria-label="Gator"></select></span>.</div>
@@ -35,7 +35,7 @@ button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#99
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
-const V='1',$=i=>document.getElementById(i);
+const V='2',$=i=>document.getElementById(i);
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('run.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('run.'+k,JSON.stringify(v))}catch{}}};
 const W={pass:[['lugnt','ett lugnt pass'],['intervaller','intervaller'],['snabbt','ett snabbt pass']],km:[5,8,10,12,15,18,20].map(k=>[k,k+' km']),feel:[['vatten','längs vattnet'],['tyst','där det är tyst'],['upplyst','där det är upplyst'],['grus','på grus']],streets:[['nya','nya gator'],['kan','gator jag kan']]};
 const sel=Object.assign({pass:'lugnt',km:10,feel:'vatten',streets:'nya'},mem.get('sel',{}));
@@ -50,11 +50,12 @@ map.on('load',()=>{
   if(l.type==='background')map.setPaintProperty(l.id,'background-color','#0f0f0f');
   if(l.type==='fill'&&/water/.test(l['source-layer']||''))map.setPaintProperty(l.id,'fill-color','#17394d');
   if(l.type==='line'&&l['source-layer']==='transportation'&&!/rail/.test(l.id))map.setPaintProperty(l.id,'line-color',/motorway|major|trunk|primary|secondary/.test(l.id)?'#666':'#3d3d3d');
-  if(l.type==='symbol'){map.setPaintProperty(l.id,'text-color',/water/.test(l['source-layer']||'')?'#8fc0dc':'#d5d5d5');map.setPaintProperty(l.id,'text-halo-color','#000');map.setPaintProperty(l.id,'text-halo-width',1.2)}
+  if(l.type==='symbol'){map.setLayoutProperty(l.id,'text-transform','none');map.setPaintProperty(l.id,'text-color',/water/.test(l['source-layer']||'')?'#8fc0dc':'#d5d5d5');map.setPaintProperty(l.id,'text-halo-color','#000');map.setPaintProperty(l.id,'text-halo-width',1.2)}
  }catch{}}
  map.addSource('rt',{type:'geojson',data:empty});
  map.addLayer({id:'rt0',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#000','line-width':9}});
  map.addLayer({id:'rt1',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#5DCAA5','line-width':5}});
+ document.querySelector('.maplibregl-ctrl-attrib').classList.remove('maplibregl-compact-show');
  ready=true;draw(true)});
 const el=(c,t='')=>{const d=document.createElement('div');d.className=c;d.textContent=t;return d};
 const startM=new maplibregl.Marker({element:el('st'),draggable:true});

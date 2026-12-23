@@ -5,7 +5,7 @@ const SOFT = 1, LIT = 2, WALK = 4, CROSS = 8, WATER = 16, LOUD = 32, MINF = .45;
 let index, loaded = new Set(), rows = [], G = null, C = null, routes = [], KX, KY = 110574;
 
 async function load(lon, lat, km) {
-  index ||= new Set(await (await fetch('d/index.json?v=' + V)).json());
+  if (!index) { const a = await fetch('d/index.json?v=' + V); if (!a.ok) throw 'Kunde inte hämta kartan'; index = new Set(await a.json()) }
   const r = 1 + km * .32, dy = r / 110.6, dx = r / (111.3 * Math.cos(lat * Math.PI / 180)), want = [];
   for (let y = Math.floor((lat - dy) / .05); y <= Math.floor((lat + dy) / .05); y++)
     for (let x = Math.floor((lon - dx) / .1); x <= Math.floor((lon + dx) / .1); x++) { const k = y + '_' + x; if (index.has(k) && !loaded.has(k)) want.push(k) }
@@ -88,7 +88,7 @@ function judge(R, o) {
   let turns = 0; for (let i = 2; i < S.length - 2; i += 2) { const a = Math.atan2(S[i][1] - S[i - 2][1], S[i][0] - S[i - 2][0]), b = Math.atan2(S[i + 2][1] - S[i][1], S[i + 2][0] - S[i][0]); let t = Math.abs(a - b); if (t > Math.PI) t = 2 * Math.PI - t; if (t > 1) turns++ }
   const T = R.len, km = T / 1000; Object.assign(R, { seen, water: w / T, lit: lit / T, soft: soft / T, quiet: 1 - loud / T, fresh: 1 - old / T, par: par / S.length });
   const want = { vatten: R.water, tyst: R.quiet, upplyst: R.lit, grus: R.soft }[o.feel] || 0;
-  R.score = R.off * 4 + R.par * 5 + big / T * 3 - want * 2.2 + (turns / km) * (o.pass === 'lugnt' ? .05 : .14) + (cross / km) * (o.pass === 'lugnt' ? 0 : .06) + st / 300 - (o.streets === 'nya' ? R.fresh : 1 - R.fresh) * .8;
+  R.score = R.off * 9 + R.par * 5 + big / T * 3 - want * 2.2 + (turns / km) * (o.pass === 'lugnt' ? .05 : .14) + (cross / km) * (o.pass === 'lugnt' ? 0 : .06) + st / 300 - (o.streets === 'nya' ? R.fresh : 1 - R.fresh) * .8;
   return R;
 }
 const ll = i => [+(G.X[i] / KX).toFixed(6), +(G.Y[i] / KY).toFixed(6)];
