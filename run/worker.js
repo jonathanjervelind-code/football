@@ -127,13 +127,15 @@ function varv0(l) {
   const R = through(wp, 70); C = keep; if (!R || R.ns[0] !== R.ns[R.ns.length - 1]) return null;
   return Math.abs(R.len / 1000 - l.km) > Math.max(.4, l.km * .25) ? null : R;
 }
+// Vägen till och från slingan ska vara kort: underlaget väger mindre där än i resten av rundan
+const rakt = () => { for (let e = 0; e < G.m; e++) { const c = C[e] / G.L[e]; if (c > 1.3) C[e] = G.L[e] * 1.3 * (c / 1.3) ** .4 } };
 function viaSlinga(s, l, T, o) {
   const V = varv(l); if (!V) return null; const X = G.X, Y = G.Y; let b = 0, bd = 1e18; V.ns.forEach((n, i) => { const d = (X[n] - X[s]) ** 2 + (Y[n] - Y[s]) ** 2; if (d < bd) { bd = d; b = i } });
   // hitta första punkten på slingan som vägen dit når
   const on = new Map(); V.ns.forEach((n, i) => { if (!on.has(n)) on.set(n, i) }); let ut = V.ns[b] === s ? [] : path(s, V.ns[b], new Set()); if (!ut) return null;
   let q = noder(s, ut), i = q.findIndex(n => on.has(n)); if (i < 0) return null; ut = ut.slice(0, i); const j = on.get(q[i]), m = V.es.length, runt = V.es.slice(j % m).concat(V.es.slice(0, j % m));
-  const hem = ut.length ? path(q[i], s, new Set([...ut, ...V.es])) : []; if (!hem) return null;
-  const a = langd(ut) / 1000, L = V.len / 1000, h = langd(hem) / 1000; let n = 1; if (T) for (let k = 2; k <= 3; k++) if (Math.abs(a + h + k * L - T) + .6 * (k - 1) < Math.abs(a + h + n * L - T) + .6 * (n - 1)) n = k;
+  let hem = ut.length ? path(q[i], s, new Set([...ut, ...V.es])) : []; if (!hem) return null; if (langd(hem) > 1.12 * langd(ut)) hem = ut.slice().reverse();
+  const a = langd(ut) / 1000, L = V.len / 1000, h = langd(hem) / 1000; let n = 1; const vikt = k => Math.abs(a + h + k * L - T) / T + .05 * (k - 1) + Math.max(0, (a + h) / (a + h + k * L) - .45); if (T) for (let k = 2; k <= 3; k++) if (vikt(k) < vikt(n)) n = k;
   let es = ut.slice(); for (let k = 0; k < n; k++) es = es.concat(runt); es = es.concat(hem); const ns = noder(s, es); if (ns[ns.length - 1] !== s) return null;
   const mid = noder(q[i], runt), R = { es, ns, len: langd(es), off: 0, wp: [s, q[i], mid[mid.length >> 1], s] }; judge(R, o); return Object.assign(R, { delar: [a, L, h], varv: n, slinga: l.n || 'Motionsspår' });
 }
@@ -154,7 +156,7 @@ onmessage = async ({ data: o }) => {
     // Vald slinga: dit, runt och hem från där du är
     if (o.t === 'slinga') {
       const me = ++job, l = slingor.find(x => x.i === o.i), p = [o.lon, o.lat]; if (!l) return; const d = narmast(l, p); if (d > 14) throw 'Slingan ligger för långt bort'; last = o;
-      await load(o.lon, o.lat, o.km, d + l.km / 2.5 + .6); if (me !== job) return; costs(o); const R = viaSlinga(snapStart(o.lon * KX, o.lat * KY), l, 0, o); if (!R) throw 'Slingan går inte att följa';
+      await load(o.lon, o.lat, o.km, d + l.km / 2.5 + .6); if (me !== job) return; costs(o); rakt(); const R = viaSlinga(snapStart(o.lon * KX, o.lat * KY), l, 0, o); costs(o); if (!R) throw 'Slingan går inte att följa';
       routes = [R]; hist = []; postMessage({ t: 'routes', job: o.job, routes: routes.map(send) }); return;
     }
     if (o.t === 'flip') { const R = routes[o.r]; if (R) { R.es.reverse(); R.ns.reverse(); R.wp.reverse(); if (R.delar) R.delar.reverse() } return }
@@ -182,7 +184,7 @@ onmessage = async ({ data: o }) => {
     let good = all.filter(R => R.off < .04); if (good.length < 8) good = all.filter(R => R.off < .1); if (!good.length) { good = all.sort((a, b) => a.off - b.off).slice(0, 4); good.forEach(R => R.score = R.off) }
     const pick = [], same = (R, P) => { let c = 0; for (const e of R.seen) if (P.seen.has(e)) c += G.L[e]; return c / Math.min(R.len, P.len) };
     for (const lim of [.45, .65]) while (pick.length < 6) { let b = null, bv = 1e9; for (const R of good) { if (pick.includes(R)) continue; const ov = pick.length ? Math.max(...pick.map(P => same(R, P))) : 0; if (ov >= lim) continue; const v = R.score + ov * 1.5; if (v < bv) { bv = v; b = R } } if (!b) break; pick.push(b) }
-    if (!pick.length) throw 'Hittar ingen runda härifrån'; costs(o); const via = []; for (const x of nara) { if (s < 0) break; const R = viaSlinga(s, x.l, o.km, o); await new Promise(r => setTimeout(r)); if (me !== job) return; if (R) { R.b = Math.abs(R.len / 1000 - o.km) / o.km + .07 * (R.varv - 1); if (R.b < .32) via.push(R) } }
+    if (!pick.length) throw 'Hittar ingen runda härifrån'; rakt(); const via = []; for (const x of nara) { if (s < 0) break; const R = viaSlinga(s, x.l, o.km, o); await new Promise(r => setTimeout(r)); if (me !== job) return; if (R) { const del = (R.delar[0] + R.delar[2]) / (R.len / 1000), av = Math.abs(R.len / 1000 - o.km) / o.km; R.b = av + .05 * (R.varv - 1) + Math.max(0, del - .45); if (av < .3 && del < .62) via.push(R) } } costs(o);
     via.sort((a, b) => a.b - b.b); const olika = []; for (const R of via) if (olika.length < 3 && !olika.some(Q => Q.slinga === R.slinga || same(R, Q) > .75)) olika.push(R);
     pick.splice(1, 0, ...olika); routes = pick; hist = []; postMessage({ t: 'routes', job: o.job, routes: pick.map(send) });
   } catch (e) { postMessage({ t: 'fel', job: o.job, text: typeof e === 'string' ? e : 'Något gick fel, försök igen', detail: '' + (e && e.stack || e) }) }
