@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Run</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#fff">
 <link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
@@ -45,11 +45,13 @@ h2{font-size:17px;font-weight:600;margin:20px 0 4px}#body p{margin:8px 0;color:v
 .ed{width:60px;height:60px;display:grid;place-items:center;cursor:grab}.ed::after{content:"";width:40px;height:40px;border-radius:50%;background:var(--acc);border:11px solid #fff;box-shadow:0 3px 14px rgba(40,34,20,.45);box-sizing:border-box}
 .editing .km{display:none}
 .me{width:22px;height:22px;border-radius:50%;background:#1677ff;border:3.5px solid #fff;box-shadow:0 1px 8px rgba(0,40,120,.45);pointer-events:none}
+#tools #komp.on{background:var(--ink)}
+.me .dir{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:conic-gradient(from -32deg,rgba(22,119,255,.5) 0 64deg,transparent 64deg);-webkit-mask:radial-gradient(circle,#000 12px,transparent 32px);mask:radial-gradient(circle,#000 12px,transparent 32px);z-index:-1}
 .maplibregl-ctrl-attrib{font-size:11px;background:rgba(255,255,255,.7)!important}.maplibregl-ctrl-top-left{top:env(safe-area-inset-top)}
 @media(prefers-reduced-motion:reduce){#sheet.snap,.snapv #tools{transition:none}}
 </style></head><body>
 <div id="map"></div>
-<div id="tools" class="glass"><button id="edit" aria-label="Redigera rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg></button><button id="flip" aria-label="Byt håll"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button id="loc" aria-label="Visa var jag är"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+<div id="tools" class="glass"><button id="edit" aria-label="Redigera rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg></button><button id="flip" aria-label="Byt håll"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button id="komp" aria-label="Vrid kartan åt mitt håll"><svg id="nal" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.5l4.2 9.5H7.8z" fill="#ff4a1c"/><path d="M12 21.5L7.8 12h8.4z" fill="currentColor" opacity=".32"/></svg></button><button id="loc" aria-label="Visa var jag är"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
 <button id="near" class="glass" hidden></button>
 <div id="sheet">
 <button id="grip" aria-label="Visa mer eller mindre"></button>
@@ -65,7 +67,7 @@ h2{font-size:17px;font-weight:600;margin:20px 0 4px}#body p{margin:8px 0;color:v
 <script src="style.js?v=11"></script>
 <script>
 {
-const V='12',$=i=>document.getElementById(i),B=document.body.classList;
+const V='13',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -89,8 +91,8 @@ const showSel=()=>{for(const k in W){$(k).value=sel[k];$(k).previousElementSibli
 for(const k in W){const s=$(k);for(const [v,t] of W[k])s.add(new Option(t,v));s.onchange=()=>{sel={...sel,[k]:k==='km'?+s.value:s.value};showSel();if(me&&!manual)start=me;ask()}}
 const keep=()=>kv.set('state',{sel,start,manual,routes,cur,running,at:Date.now()});
 const worker=new Worker('worker.js?v='+V);
-const map=new maplibregl.Map({container:'map',style:KARTA,center:[16.3665,56.664],zoom:12.5,attributionControl:false,dragRotate:false,pitchWithRotate:false});
-map.addControl(new maplibregl.AttributionControl({compact:true}),'top-left');map.touchZoomRotate.disableRotation();window._map=map;
+const map=new maplibregl.Map({container:'map',style:KARTA,center:[16.3665,56.664],zoom:12.5,attributionControl:false,dragRotate:true,pitchWithRotate:false,maxPitch:0});
+map.addControl(new maplibregl.AttributionControl({compact:true}),'top-left');window._map=map;
 const empty={type:'FeatureCollection',features:[]};
 map.on('style.load',()=>{
  const under=map.getLayer('gatunamn')?'gatunamn':undefined,L={'line-join':'round','line-cap':'round'};
@@ -125,7 +127,7 @@ function gmaps(R){const c=p=>p[1].toFixed(5)+','+p[0].toFixed(5),P=[];let d=0,k=
  return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+c(R.line[0])+'&destination='+c(R.line[0])+'&waypoints='+encodeURIComponent(P.map(c).join('|'))}
 const same=(a,b)=>a.km.toFixed(3)===b.km.toFixed(3)&&a.line.length===b.line.length&&(''+a.line[0])===(''+b.line[0]);
 const isSaved=R=>saved.findIndex(s=>same(s.route,R));
-const fit=R=>{const b=new maplibregl.LngLatBounds();R.line.forEach(p=>b.extend(p));map.fitBounds(b,{padding:{top:50,left:36,right:78,bottom:Math.min(vis,innerHeight*.66)+30},duration:500})};
+const fit=R=>{if(kompass&&!editing)return;const b=new maplibregl.LngLatBounds();R.line.forEach(p=>b.extend(p));map.fitBounds(b,{padding:{top:50,left:36,right:78,bottom:Math.min(vis,innerHeight*.66)+30},duration:500})};
 function draw(f){
  const R=routes[cur];for(const i of ['edit','flip','save','go','gm','gpx'])$(i).style.visibility=R?'':'hidden';
  if(!ready)return;marks.forEach(m=>m.remove());marks=[];map.getSource('rt').setData(R?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:R.line}}:empty);if(!R)return;
@@ -174,8 +176,9 @@ async function grus(){if(!ready||map.getZoom()<11||map.getZoom()>14.2)return;try
  if(!new_.length||new_.length>40){if(new_.length>40)new_.forEach(k=>gr.delete(k));return}
  await Promise.all(new_.map(async k=>{try{const a=await(await fetch(`d/${k}.json?v=${V}`)).json(),G=[];for(const w of a){if(!(w[1]&1)||!(w[0]<6||w[0]===8))continue;let x=w[2],y=w[3];const l=[[x/1e6,y/1e6]];for(let i=4;i<w.length;i+=2){x+=w[i];y+=w[i+1];l.push([x/1e6,y/1e6])}G.push(l)}gr.set(k,G)}catch{gr.delete(k)}}));
  map.getSource('grus').setData({type:'FeatureCollection',features:[...gr.values()].filter(Boolean).map(g=>({type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:g}}))})}catch(e){console.log('grus',''+e)}}
-map.on('moveend',grus);
-map.on('click',e=>{if(editing||!map.getLayer('led1'))return;const a=map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:['led1']});valj(a.length?a[0].properties.i:-1)});
+let gt=0;map.on('moveend',()=>{clearTimeout(gt);gt=setTimeout(grus,350)});
+// Enkelt tryck väljer en led, men väntar så att dubbeltryck kan zooma
+let tryck=0;map.on('click',e=>{clearTimeout(tryck);if(editing||!map.getLayer('led1'))return;const p=e.point;tryck=setTimeout(()=>{if(map.isZooming())return;const a=map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]],{layers:['led1']});if(a.length)valj(a[0].properties.i);else if(vald>=0&&ledNu<0)valj(-1)},320)});map.on('dblclick',()=>clearTimeout(tryck));map.on('zoomstart',()=>clearTimeout(tryck));
 fetch('d/leder.json?v='+V).then(r=>r.ok?r.json():[]).then(l=>{leder=l;ritaLeder();if(step===2)listaLeder();paLed()}).catch(()=>{});
 // Står du på en led när du springer visas namnet, och leden lyser upp
 let ledNu=-1;
@@ -186,7 +189,7 @@ function list(){const L=$('list');L.textContent='';if(!saved.length){const p=doc
  for(const s of saved){const r=el('r'),o=document.createElement('button'),x=document.createElement('button');o.textContent=`${num(s.route.km)} ${word('feel',s.sel.feel)}, ${new Date(s.at).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})}`;x.textContent='Ta bort';x.className='g';
   o.onclick=()=>{sel={...s.sel};showSel();routes=[JSON.parse(JSON.stringify(s.route))];cur=0;start=routes[0].line[0];manual=true;setEdit(false);to(1);draw(true);keep();restore()};
   x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';x.className='on';setTimeout(()=>{x.textContent='Ta bort';x.className='g'},3000);return}saved.splice(saved.indexOf(s),1);kv.set('saved',saved);list();draw()};r.append(o,x);L.append(r)}}
-const fromMe=()=>{if(!me)return;setEdit(false);start=me;manual=guess=false;to(1);ask()};
+const fromMe=()=>{if(!me)return;setEdit(false);start=me;manual=guess=false;stallKompass(false);to(1);ask()};
 $('here').onclick=()=>{if(me)fromMe();else{to(1);locate()}};$('near').onclick=()=>vald>=0?leder[vald].rund&&springSlinga():denied&&!me?locate():fromMe();
 for(const [t,c,smal] of MILJO){const k=el('key'),i=document.createElement('i');i.style.background={vat:'repeating-linear-gradient(#f8f6f0 0 4px,#8cc3da 4px 5.5px)',stig:'repeating-linear-gradient(90deg,#94602f 0 6px,transparent 6px 9px) 0 50%/100% 2.5px no-repeat #f8f6f0',hojd:'linear-gradient(#b98a5e,#b98a5e) 0 50%/100% 1.5px no-repeat #f8f6f0'}[c]||c;if(smal)i.style.cssText=`background:linear-gradient(${c},${c}) 0 50%/100% 5px no-repeat #f8f6f0`;k.append(i,t);$('keys').append(k)}
 // GPX är hela linjen, punkt för punkt, så löparappar följer exakt samma väg
@@ -195,18 +198,38 @@ $('gpx').onclick=async()=>{const R=routes[cur];if(!R)return;const f=new File([gp
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 // Springa: bara kartan. Den följer dig, och väntar åtta sekunder om du själv flyttar den.
+// Kompass. Tryck: kartan vrids åt mitt håll. Tryck igen: norr uppåt. Vrider man själv med två fingrar släpper den.
+let kompass=false,riktning=null,fingrar=0,lyssnar=false,senast=0;
+const kil=(()=>{const d=el('dir');d.hidden=true;meM.getElement().append(d);return d})(),vinkel=(a,b)=>((b-a+540)%360)-180;
+const nal=()=>{$('nal').style.transform=`rotate(${-map.getBearing()}deg)`;kil.hidden=riktning===null;if(riktning!==null)kil.style.transform=`rotate(${riktning-map.getBearing()}deg)`};
+map.on('rotate',nal);
+// Safari ska inte zooma själva sidan, bara kartan
+for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+for(const n of ['dragend','zoomend'])map.on(n,e=>{if(e.originalEvent)touched=Date.now()});
+const stallKompass=v=>{kompass=v;$('komp').className=v?'on':'';$('komp').setAttribute('aria-label',v?'Norr uppåt':'Vrid kartan åt mitt håll')};
+function vrid(e){let k=null;if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)k=e.webkitCompassHeading;else if(e.absolute&&e.alpha!==null)k=360-e.alpha;if(k===null||Number.isNaN(k))return;k=(k+(screen.orientation&&screen.orientation.angle||0))%360;riktning=riktning===null?k:(riktning+vinkel(riktning,k)*.25+360)%360;senast=Date.now();nal()}
+async function lyssna(){if(lyssnar)return true;const D=self.DeviceOrientationEvent;if(!D)return false;if(D.requestPermission){try{if(await D.requestPermission()!=='granted')return false}catch{return false}}addEventListener('deviceorientation',vrid);addEventListener('deviceorientationabsolute',vrid);return lyssnar=true}
+$('komp').onclick=async()=>{if(kompass||Math.abs(map.getBearing())>1){stallKompass(false);map.easeTo({bearing:0,duration:400});return}
+ const ok=await lyssna();stallKompass(true);touched=0;requestAnimationFrame(steg);setTimeout(()=>{if(kompass&&riktning===null){stallKompass(false);$('info').textContent=ok?'Hittar ingen kompass':'Kompassen är inte tillåten';setTimeout(()=>{if(!busy)draw()},3000)}},ok?2500:300)};
+map.getCanvasContainer().addEventListener('touchstart',e=>{fingrar=e.touches.length},{passive:true});for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{fingrar=e.touches.length},{passive:true});
+map.on('rotatestart',e=>{if(e.originalEvent)stallKompass(false)});
+let ram=0;function steg(t){if(!kompass)return;requestAnimationFrame(steg);if(t-ram<33||fingrar||editing||riktning===null||document.hidden||map.isZooming()||Date.now()-touched<600)return;ram=t;
+ const b=map.getBearing(),d=vinkel(b,riktning),o={};if(Math.abs(d)>.6)o.bearing=b+d*.18;
+ if(me&&Date.now()-touched>8000){const c=map.unproject([innerWidth/2,(innerHeight-vis)/2+(running?50:0)]),m=dist([c.lng,c.lat],me);if(m>.0015){o.center=[c.lng+(me[0]-c.lng)*.14,c.lat+(me[1]-c.lat)*.14];o.offset=[0,-vis/2+(running?50:0)]}}
+ if(o.bearing!==undefined&&!o.center){const y=me&&Date.now()-touched>8000?me:null;if(y){o.center=y;o.offset=[0,-vis/2+(running?50:0)]}}
+ if(o.bearing!==undefined||o.center)map.easeTo({...o,duration:0})}
 const awake=async()=>{try{if(running&&!document.hidden&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',awake);
-function follow(first){const R=routes[cur];if(!running||!R||editing||Date.now()-touched<8000&&!first)return;if(me&&(!first||R.line.some(p=>dist(p,me)<1.5)))map.easeTo({center:me,offset:[0,-vis/2],...(first&&{zoom:15.6}),duration:first?700:900});else if(first)fit(R)}
-for(const e of ['dragstart','zoomstart'])map.on(e,x=>{if(x.originalEvent)touched=Date.now()});
+function follow(first){const R=routes[cur];if(kompass&&!first)return;if(!running||!R||editing||Date.now()-touched<8000&&!first)return;if(me&&(!first||R.line.some(p=>dist(p,me)<1.5)))map.easeTo({center:me,offset:[0,-vis/2],...(first&&{zoom:15.6}),duration:first?700:900});else if(first)fit(R)}
+for(const e of ['dragstart','zoomstart','rotatestart'])map.on(e,x=>{if(x.originalEvent)touched=Date.now()});
 function mode(t){running=t;B.toggle('running',!!t);$('ask').hidden=!t;$('plan').hidden=$('rest').hidden=!!t;$('go').hidden=!!t;$('stop').hidden=!t;$('flip').hidden=!!t}
-function setRun(t){mode(t);setEdit(false);keep();touched=0;to(t?0:1);draw(!t);paLed();if(t){awake();follow(true)}else{lock&&lock.release().catch(()=>{});lock=null}}
+function setRun(t){mode(t);setEdit(false);keep();touched=0;to(t?0:1);draw(!t);paLed();if(t){awake();follow(true)}else{lock&&lock.release().catch(()=>{});lock=null;stallKompass(false)}}
 $('go').onclick=()=>{if(routes.length)setRun(Date.now())};
 $('stop').onclick=()=>to(step?0:1);$('quit').onclick=()=>setRun(0);
 $('ran').onclick=()=>{const f=p=>Math.round(p[0]*1e5)+','+Math.round(p[1]*1e5),L=routes[cur].line,s=new Set(keys);for(let i=1;i<L.length;i++){const a=f(L[i-1]),b=f(L[i]);s.add(a<b?a+' '+b:b+' '+a)}keys=[...s];kv.set('keys',keys);setRun(0);say('Gatorna är sparade');setTimeout(()=>{if(!busy)draw()},2500)};
 // Platsen. iPhone kan sluta skicka den när skärmen släckts eller appen legat i bakgrunden, så den startas om.
 const NEAR=.15;let watch=null;
-function place(p){const n=!me;me=[p.coords.longitude,p.coords.latitude];fixAt=Date.now();denied=false;meM.setLngLat(me).addTo(map);
+function place(p){const n=!me;me=[p.coords.longitude,p.coords.latitude];if(p.coords.heading!==null&&p.coords.speed>1&&Date.now()-senast>5000){riktning=p.coords.heading;nal()}fixAt=Date.now();denied=false;meM.setLngLat(me).addTo(map);
  if(!start||guess){guess=fresh=false;from(me)}else{arrive();follow(n)}
  near();paLed()}
 // Öppnas appen på en ny plats räknas nya rundor därifrån. Sparade rundor och en start du själv satt ligger kvar.
