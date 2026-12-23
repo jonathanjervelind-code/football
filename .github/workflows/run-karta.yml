@@ -11,10 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install osmium numpy pillow
-      - run: curl -fsSL --retry 12 --retry-delay 15 --retry-all-errors --connect-timeout 20 -o /tmp/s.pbf https://download.geofabrik.de/europe/sweden-latest.osm.pbf
+      - id: vecka
+        run: echo "v=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: sverige
+        uses: actions/cache@v4
+        with:
+          path: /tmp/s.pbf
+          key: sverige-${{ steps.vecka.outputs.v }}
+      - if: steps.sverige.outputs.cache-hit != 'true'
+        run: curl -fsSL --retry 12 --retry-delay 15 --retry-all-errors --connect-timeout 20 -o /tmp/s.pbf https://download.geofabrik.de/europe/sweden-latest.osm.pbf
       - run: |
-          osmium extract -b 15.9,56.4,16.9,57.1 /tmp/s.pbf -o /tmp/kalmar.osm.pbf
-          osmium extract -b 17.6,59.1,18.5,59.55 /tmp/s.pbf -o /tmp/stockholm.osm.pbf
+          osmium extract --set-bounds -s smart -b 15.9,56.4,16.9,57.1 /tmp/s.pbf -o /tmp/kalmar.osm.pbf
+          osmium extract --set-bounds -s smart -b 17.6,59.1,18.5,59.55 /tmp/s.pbf -o /tmp/stockholm.osm.pbf
           rm -rf run/d && python run/build.py run/d /tmp/kalmar.osm.pbf /tmp/stockholm.osm.pbf && du -sh run/d
       - run: |
           git config user.name karta && git config user.email karta@users.noreply.github.com
