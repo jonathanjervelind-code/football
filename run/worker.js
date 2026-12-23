@@ -26,7 +26,7 @@ function build(lat) {
   const comp = new Int32Array(n).fill(-1); let best = 0, bn = 0;
   for (let s = 0, c = 0; s < n; s++) if (comp[s] < 0) { const st = [s]; comp[s] = c; let k = 0; while (st.length) { const u = st.pop(); k++; for (let j = off[u]; j < off[u + 1]; j++) { const e = adj[j], v = A[e] === u ? B[e] : A[e]; if (comp[v] < 0) { comp[v] = c; st.push(v) } } } if (k > bn) { bn = k; best = c } c++ }
   const grid = new Map(); for (let i = 0; i < n; i++) if (comp[i] === best) { const k = Math.floor(X[i] / 200) * 1e6 + Math.floor(Y[i] / 200); const g = grid.get(k); g ? g.push(i) : grid.set(k, [i]) }
-  G = { X, Y, A, B, L, K, F, off, adj, n, m, grid, D: new Float64Array(n), P: new Int32Array(n), done: new Uint8Array(n) };
+  G = { id, X, Y, A, B, L, K, F, off, adj, n, m, grid, D: new Float64Array(n), P: new Int32Array(n), done: new Uint8Array(n) };
 }
 function snap(x, y) {
   const cx = Math.floor(x / 200), cy = Math.floor(y / 200); let b = -1, d = 1e18;
@@ -92,10 +92,20 @@ function judge(R, o) {
   return R;
 }
 const ll = i => [+(G.X[i] / KX).toFixed(6), +(G.Y[i] / KY).toFixed(6)];
-const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, quiet: R.quiet, fresh: R.fresh, wp: R.wp.slice(1, -1).map(ll), keys: [...R.seen].map(ekey) });
+const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, quiet: R.quiet, fresh: R.fresh, wp: R.wp.slice(1, -1).map(ll) });
 let last = null, job = 0;
 onmessage = async ({ data: o }) => {
   try {
+    if (o.t === 'restore') {
+      ++job; last = o; await load(o.lon, o.lat, o.km); costs(o);
+      routes = o.routes.map(q => {
+        const ns = q.line.map(p => G.id.get(Math.round(p[0] * 1e6) * 1e8 + Math.round(p[1] * 1e6))), wps = q.wp.map(p => snap(p[0] * KX, p[1] * KY)), es = []; let ok = ns.every(n => n !== undefined);
+        for (let i = 1; ok && i < ns.length; i++) { let b = -1; for (let j = G.off[ns[i - 1]]; j < G.off[ns[i - 1] + 1]; j++) { const e = G.adj[j]; if ((G.A[e] === ns[i] || G.B[e] === ns[i]) && (b < 0 || G.L[e] < G.L[b])) b = e } if (b < 0) ok = false; else es.push(b) }
+        const s = ok ? ns[0] : snap(q.line[0][0] * KX, q.line[0][1] * KY); if (!ok) return null;
+        return judge({ es, ns, wp: [s, ...wps, s], len: es.reduce((a, e) => a + G.L[e], 0), off: 0 }, o);
+      });
+      postMessage({ t: 'restored', job: o.job, ok: routes.map(Boolean) }); return;
+    }
     if (o.t === 'flip') { const R = routes[o.r]; if (R) { R.es.reverse(); R.ns.reverse(); R.wp.reverse() } return }
     if (o.t === 'edit') { const R = routes[o.r]; if (!R) return; const wp = R.wp.slice(), n = snap(o.lon * KX, o.lat * KY); if (n < 0) return; wp[o.i + 1] = n; const N = through(wp); if (!N) return; N.off = 0; routes[o.r] = judge(N, last); postMessage({ t: 'edit', job: o.job, r: o.r, route: send(routes[o.r]) }); return }
     const me = ++job; last = o; await load(o.lon, o.lat, o.km); if (me !== job) return; costs(o);
