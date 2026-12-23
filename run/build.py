@@ -38,18 +38,19 @@ class Grid:
         x, y = int((lon - s.x) / SX), int((lat - s.y) / SY)
         return int(s.a[y, x]) if 0 <= x < s.w and 0 <= y < s.h else 0
 # Leder: vandring, motionsspår och mtb
+NAMN = re.compile(r"elljus|eljus|motionssp|motionssling|vandringsled|naturstig|kulturstig|slingan\b|leden\b|joggings|löpars|strövst", re.I)
 LED = {"hiking": "vandring", "foot": "vandring", "walking": "vandring", "running": "motion", "fitness_trail": "motion", "mtb": "mtb"}
 class Rel(osmium.SimpleHandler):
     def __init__(s): super().__init__(); s.rel = {}; s.of = collections.defaultdict(list)
     def relation(s, r):
-        t = r.tags; k = LED.get(t.get("route", ""))
+        t = r.tags; k = next((LED[x.strip()] for x in t.get("route", "").split(";") if x.strip() in LED), None)
         if t.get("type") != "route" or not k or t.get("state") == "proposed": return
         n = t.get("name") or t.get("ref") or ""
         # korta upplysta fotslingor är motionsspår även när de är märkta som gångled
         if k == "vandring" and (re.search(r"motionss|elljus|\d\s?km\b|slinga|spår", n, re.I) or t.get("lit") == "yes") and t.get("network") in (None, "lwn"): k = "motion"
         s.rel[r.id] = (n, k, t.get("network") in ("rwn", "nwn", "iwn"))
         for m in r.members:
-            if m.type == "w" and m.role not in ("alternative", "approach", "connection", "excursion"): s.of[m.ref].append(r.id)
+            if m.type == "w" and m.role not in ("approach", "connection"): s.of[m.ref].append(r.id)
 def simp(p, tol=.00004):
     if len(p) < 3: return p
     keep = [False] * len(p); keep[0] = keep[-1] = True; st = [(0, len(p) - 1)]
@@ -60,10 +61,39 @@ def simp(p, tol=.00004):
             if d > m: m, k = d, i
         if m > tol: keep[k] = True; st += [(a, k), (k, b)]
     return [q for q, f in zip(p, keep) if f]
+def slingor(ways):
+    # delar upp i sammanhängande nät och skalar bort återvändsstumpar, så att bara slingor blir kvar
+    adj = collections.defaultdict(set); src = {}
+    for i, p in ways:
+        for a, b in zip(p, p[1:]):
+            if a != b: adj[a].add(b); adj[b].add(a); src[a, b] = src[b, a] = i
+    q = [n for n in adj if len(adj[n]) == 1]
+    while q:
+        n = q.pop()
+        if len(adj[n]) != 1: continue
+        m = adj[n].pop(); adj[m].discard(n)
+        if len(adj[m]) == 1: q.append(m)
+    seen = set()
+    for n in list(adj):
+        if n in seen or not adj[n]: continue
+        st, comp = [n], []; seen.add(n)
+        while st:
+            a = st.pop(); comp.append(a)
+            for b in adj[a]:
+                if b not in seen: seen.add(b); st.append(b)
+        cs = set(comp); knut = [c for c in comp if len(adj[c]) != 2] or comp[:1]; g = []; ids = set(); done = set()
+        for k in knut:
+            for b in list(adj[k]):
+                if (k, b) in done: continue
+                p = [k, b]; done.add((k, b)); done.add((b, k)); ids.add(src[k, b])
+                while p[-1] not in knut and len(adj[p[-1]]) == 2:
+                    c = next(x for x in adj[p[-1]] if x != p[-2]); done.add((p[-1], c)); done.add((c, p[-1])); ids.add(src[p[-1], c]); p.append(c)
+                g.append(p)
+        yield g, ids
 def km(p): return sum(math.hypot((a[0] - b[0]) * 111.32 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 110.574) for a, b in zip(p, p[1:]))
 class H(osmium.SimpleHandler):
     def __init__(s, grid, rel):
-        super().__init__(); s.rel = rel; s.led = collections.defaultdict(list); s.g = grid; s.water = set(); s.loud = set(); s.ways = []
+        super().__init__(); s.rel = rel; s.led = collections.defaultdict(list); s.g = grid; s.lys = []; s.namn = collections.defaultdict(list); s.stat = collections.Counter(); s.idx = {}; s.water = set(); s.loud = set(); s.ways = []
     def pts(s, nodes): return [(n.lon, n.lat) for n in nodes if n.location.valid()]
     def way(s, w):
         if w.id in s.rel.of:
@@ -75,6 +105,9 @@ class H(osmium.SimpleHandler):
         if not h: return
         if h in BIGROAD: line(s.loud, s.pts(w.nodes))
         if h not in CLS or t.get("area") == "yes": return
+        pp = s.pts(w.nodes); L = km(pp); sf0 = t.get("surface", "")
+        if t.get("access") in ("private", "no") and t.get("foot") not in ("yes", "designated", "permissive"): s.stat["ej med, privat: " + h] += L
+        if h in ("unclassified", "service", "residential") and not sf0: s.stat["okänt underlag: " + h] += L
         if t.get("access") in ("private", "no") and t.get("foot") not in ("yes", "designated", "permissive"): return
         if t.get("foot") in ("no", "private", "use_sidepath"): return
         if t.get("footway") == "sidewalk" and t.get("access") == "private": return
@@ -82,7 +115,12 @@ class H(osmium.SimpleHandler):
         walk = any(t.get(k) in ("both", "left", "right", "yes") for k in ("sidewalk", "sidewalk:both", "sidewalk:left", "sidewalk:right"))
         f = (1 if SOFT.search(sf) or (not sf and h in ("path", "track")) else 0) | (2 if t.get("lit") == "yes" else 0) | (4 if walk else 0) | (8 if t.get("footway") == "crossing" or t.get("cycleway") == "crossing" else 0) | (512 if any(s.rel.rel[i][1] != "mtb" for i in s.rel.of.get(w.id, ())) else 0)
         p = s.pts(w.nodes)
-        if len(p) > 1: s.ways.append((CLS[h], f, p))
+        if len(p) > 1:
+            n = t.get("name", ""); i = len(s.ways); s.ways.append((CLS[h], f, p))
+            # spår och leder som är ritade på kartan men inte samlade som en led
+            if w.id not in s.rel.of and CLS[h] in (0, 1, 2, 4, 5):
+                if n and NAMN.search(n): s.namn[n].append(i)
+                elif t.get("lit") == "yes" and (f & 1 or h in ("path", "track")): s.lys.append(i)
     def area(s, a):
         t = a.tags; k = {t.get("landuse"), t.get("natural"), t.get("leisure"), t.get("amenity")}
         bit = (1 if k & NAT else 0) | (2 if k & SKOG else 0) | (4 if k & STAD else 0)
@@ -99,6 +137,28 @@ for f in FILES:
         n, k, lang = rel.rel[i]; L = sum(map(km, parts)); ends = collections.Counter(q for p in parts for q in (p[0], p[-1]))
         if L < .4: continue
         led.append({"n": n, "t": k, "km": None if lang else round(L, 1), "rund": sum(v % 2 for v in ends.values()) <= 2 and not lang, "g": [[[round(x, 5), round(y, 5)] for x, y in simp(p)] for p in parts]})
+    orter = []
+    if os.path.exists(f + ".orter"):
+        for l in open(f + ".orter"):
+            x, y, n = l.rstrip("\n").split("\t"); orter.append((float(x), float(y), n))
+    def ort(p):
+        b = min(orter, key=lambda o: km([p, o[:2]]), default=None); return b[2] if b and km([p, b[:2]]) < 3.5 else ""
+    relnod = {q for i, ps in h.led.items() if rel.rel[i][1] != "mtb" for p in ps for q in p}; extra = set(); nya = []
+    for g, ids in slingor([(i, h.ways[i][2]) for i in h.lys]):
+        L = sum(map(km, g)); pts = [q for p in g for q in p]
+        if not .8 <= L <= 12 or sum(q in relnod for q in pts) > .25 * len(pts): continue
+        v = [h.g.at(*q) for q in pts]
+        if sum(1 for x in v if x & 2) < .45 * len(v) or sum(1 for x in v if x & 4) > .4 * len(v): continue
+        mid = (sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)); o = ort(mid)
+        led.append({"n": (o + " elljusspår").strip().capitalize() if not o else o + " elljusspår", "t": "motion", "km": round(L, 1), "rund": True, "g": [[[round(x, 5), round(y, 5)] for x, y in simp(p)] for p in g]}); extra |= ids; nya.append((led[-1]["n"], round(L, 1)))
+    redan = {l["n"].lower() for l in led}
+    for n, ids in h.namn.items():
+        ps = [h.ways[i][2] for i in ids]; L = sum(map(km, ps))
+        if L < .6 or n.lower() in redan: continue
+        ends = collections.Counter(q for p in ps for q in (p[0], p[-1])); sp = re.search("elljus|eljus|motion|jogging|löpar", n, re.I)
+        led.append({"n": n, "t": "motion" if sp else "vandring", "km": round(L, 1), "rund": sum(v % 2 for v in ends.values()) <= 2 and L < 15, "g": [[[round(x, 5), round(y, 5)] for x, y in simp(p)] for p in ps]}); extra |= set(ids); nya.append((n, round(L, 1)))
+    print("nya utan led:", nya); print({k: round(v) for k, v in h.stat.most_common(14)})
+    h.ways = [(c, fl | (512 if i in extra else 0), p) for i, (c, fl, p) in enumerate(h.ways)]
     def env(lon, lat):
         v = h.g.at(lon, lat)
         return (128 if v & 4 else 64 if v & 1 else 0) | (256 if v & 2 and not v & 4 else 0)
@@ -119,5 +179,5 @@ for (y, x), rows in tiles.items():
     with open(f"{OUT}/{y}_{x}.json", "w") as o: json.dump(rows, o, separators=(",", ":"))
 json.dump(sorted(f"{y}_{x}" for y, x in tiles), open(f"{OUT}/index.json", "w"))
 led.sort(key=lambda l: l["n"]); json.dump(led, open(f"{OUT}/leder.json", "w"), separators=(",", ":"), ensure_ascii=False)
-print(len(led), "leder:", collections.Counter(l["t"] for l in led), [l["n"] for l in led][:60])
+print(len(led), "leder:", collections.Counter(l["t"] for l in led))
 print(len(tiles), "rutor", sum(map(len, tiles.values())), "vägar")
