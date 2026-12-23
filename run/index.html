@@ -22,7 +22,7 @@ button{transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color
 #tools button{justify-content:center;width:48px;height:48px;min-height:0;border-radius:24px}#tools .on{background:var(--ink);color:#fff!important}
 #leder i{width:14px;height:14px;border-radius:50%;flex:none;margin-right:12px}#leder .r>button:first-child{min-height:44px}
 #near{position:absolute;left:14px;bottom:calc(var(--v,120px) + 14px);border-radius:28px;padding:0 20px;min-height:56px;z-index:4;color:var(--ink);font-weight:600}.snapv #near{transition:bottom .42s cubic-bezier(.22,1,.36,1)}
-#sheet{position:absolute;left:8px;right:8px;top:0;height:90%;border-radius:32px;z-index:6;transform:translateY(100vh);display:flex;flex-direction:column;touch-action:none}
+#sheet{position:absolute;left:0;right:0;top:0;height:90%;border-radius:32px 32px 0 0;z-index:6;transform:translateY(100vh);display:flex;flex-direction:column;touch-action:none}
 #sheet.snap{transition:transform .42s cubic-bezier(.22,1,.36,1)}.snapv #tools{transition:bottom .42s cubic-bezier(.22,1,.36,1)}
 #grip{all:unset;display:block;width:100%;height:20px;cursor:grab;flex:none}#grip::after{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(20,20,19,.18);margin:8px auto 0}#grip:focus-visible::after{background:var(--acc)}
 #peek{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px 14px 22px;flex:none}
@@ -74,10 +74,10 @@ body.running #tips{display:none}#hall{transition:transform .45s cubic-bezier(.3,
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=19"></script>
+<script src="style.js?v=20"></script>
 <script>
 {
-const V='19',$=i=>document.getElementById(i),B=document.body.classList;
+const V='20',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
