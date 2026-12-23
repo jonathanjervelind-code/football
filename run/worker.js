@@ -96,11 +96,12 @@ const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: 
 let last = null, job = 0;
 onmessage = async ({ data: o }) => {
   try {
+    if (o.t === 'flip') { const R = routes[o.r]; if (R) { R.es.reverse(); R.ns.reverse(); R.wp.reverse() } return }
     if (o.t === 'edit') { const R = routes[o.r]; if (!R) return; const wp = R.wp.slice(), n = snap(o.lon * KX, o.lat * KY); if (n < 0) return; wp[o.i + 1] = n; const N = through(wp); if (!N) return; N.off = 0; routes[o.r] = judge(N, last); postMessage({ t: 'edit', job: o.job, r: o.r, route: send(routes[o.r]) }); return }
     const me = ++job; last = o; await load(o.lon, o.lat, o.km); if (me !== job) return; costs(o);
     const s = snap(o.lon * KX, o.lat * KY), all = []; if (s < 0) throw 'Hittar ingen väg här';
     for (let i = 0; i < 42; i++) { if (i >= 14 && all.some(R => R.off < .1)) break; const R = loop(s, o.km, i * Math.PI / 7 + (i >= 14) * .22, i < 14 ? (i % 2) * .05 : i < 28 ? .12 : -.1); if (R && R.off < .6) all.push(judge(R, o)); await new Promise(r => setTimeout(r)); if (me !== job) return }
-    const good = all.filter(R => R.off < .1); if (good.length) all.splice(0, all.length, ...good); all.sort(good.length ? (a, b) => a.score - b.score : (a, b) => a.off - b.off); const pick = [];
+    let good = all.filter(R => R.off < .04); if (good.length < 3) good = all.filter(R => R.off < .1); if (good.length) all.splice(0, all.length, ...good); all.sort(good.length ? (a, b) => a.score - b.score : (a, b) => a.off - b.off); const pick = [];
     for (const lim of [.5, .7]) for (const R of all) { if (pick.length === 3) break; if (pick.includes(R)) continue; if (pick.every(P => { let c = 0; for (const e of R.seen) if (P.seen.has(e)) c += G.L[e]; return c / R.len < lim })) pick.push(R) }
     if (!pick.length) throw 'Hittar ingen runda härifrån'; routes = pick; postMessage({ t: 'routes', job: o.job, routes: pick.map(send) });
   } catch (e) { postMessage({ t: 'fel', job: o.job, text: typeof e === 'string' ? e : 'Något gick fel, försök igen', detail: '' + (e && e.stack || e) }) }

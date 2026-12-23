@@ -20,7 +20,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 button{all:unset;cursor:pointer;color:#fff;min-height:44px;display:flex;align-items:center}
 button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#999}
 .km{width:24px;height:24px;border-radius:50%;background:#5DCAA5;color:#000;display:grid;place-items:center;font-size:13px;pointer-events:none}
-.st{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #000;cursor:grab}
+.st{padding:3px 10px;border-radius:16px;background:#fff;color:#000;border:3px solid #000;font-size:15px;line-height:1.3;cursor:grab}
 .ed{width:60px;height:60px;display:grid;place-items:center;cursor:grab}.ed::after{content:"";width:36px;height:36px;border-radius:50%;background:#fff;border:7px solid #5DCAA5;outline:3px solid #000;box-sizing:border-box}
 .editing .km{display:none}
 [hidden]{display:none!important}
@@ -34,12 +34,12 @@ button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#99
 <div id="foot">
 <div class="r"><span id="len" aria-live="polite">Hämtar din plats</span><span id="info" class="g"></span></div>
 <div class="r"><button id="next">Nästa förslag</button><button id="edit">Redigera</button><button id="ran">Jag sprang den</button></div>
-<div class="r"><a id="gm" target="_blank" rel="noopener noreferrer" hidden>Öppna i Google Maps</a></div>
+<div class="r"><button id="flip" hidden>Byt håll</button><a id="gm" target="_blank" rel="noopener noreferrer" hidden>Google Maps</a><button id="gpx" hidden>Exportera</button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
-const V='4',$=i=>document.getElementById(i);
+const V='5',$=i=>document.getElementById(i);
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('run.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('run.'+k,JSON.stringify(v))}catch{}}};
 const W={pass:[['lugnt','ett lugnt pass'],['intervaller','intervaller'],['snabbt','ett snabbt pass']],km:[5,8,10,12,15,18,20].map(k=>[k,k+' km']),feel:[['vatten','längs vattnet'],['tyst','där det är tyst'],['upplyst','där det är upplyst'],['grus','på grus']],streets:[['nya','nya gator'],['kan','gator jag kan']]};
 const sel=Object.assign({pass:'lugnt',km:10,feel:'vatten',streets:'nya'},mem.get('sel',{}));
@@ -59,10 +59,14 @@ map.on('load',()=>{
  map.addSource('rt',{type:'geojson',data:empty});
  map.addLayer({id:'rt0',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#000','line-width':9}});
  map.addLayer({id:'rt1',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#5DCAA5','line-width':5}});
+ {// pilar som visar hållet
+ const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';for(const [w,k] of [[17,'#000'],[8,'#fff']]){x.lineWidth=w;x.strokeStyle=k;x.beginPath();x.moveTo(16,10);x.lineTo(32,24);x.lineTo(16,38);x.stroke()}
+ map.addImage('pil',x.getImageData(0,0,48,48),{pixelRatio:2});
+ map.addLayer({id:'pil',type:'symbol',source:'rt',layout:{'symbol-placement':'line','symbol-spacing':55,'icon-image':'pil','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map'}})}
  document.querySelector('.maplibregl-ctrl-attrib').classList.remove('maplibregl-compact-show');
  ready=true;draw(true)});
 const el=(c,t='')=>{const d=document.createElement('div');d.className=c;d.textContent=t;return d};
-const startM=new maplibregl.Marker({element:el('st'),draggable:true});
+const startM=new maplibregl.Marker({element:el('st','Start'),draggable:true});
 startM.on('dragend',()=>{const p=startM.getLngLat();start=[p.lng,p.lat];ask()});
 const meM=new maplibregl.Marker({element:el('me')});
 const say=(a,b='')=>{$('len').textContent=a;$('info').textContent=b};
@@ -73,7 +77,7 @@ function dist(a,b){const k=Math.cos(a[1]*Math.PI/180);return Math.hypot((a[0]-b[
 function gmaps(R){const c=p=>p[1].toFixed(5)+','+p[0].toFixed(5),P=[];let d=0,k=1;for(let i=1;i<R.line.length&&k<10;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(k<10&&d+l>=R.km*k/10){const f=(R.km*k/10-d)/l;P.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);k++}d+=l}
  return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+c(R.line[0])+'&destination='+c(R.line[0])+'&waypoints='+encodeURIComponent(P.map(c).join('|'))}
 function draw(fit){
- if(!ready)return;const R=routes[cur];marks.forEach(m=>m.remove());marks=[];map.getSource('rt').setData(R?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:R.line}}:empty);$('gm').hidden=!R;if(!R)return;$('gm').href=gmaps(R);
+ if(!ready)return;const R=routes[cur];marks.forEach(m=>m.remove());marks=[];map.getSource('rt').setData(R?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:R.line}}:empty);$('gm').hidden=$('gpx').hidden=$('flip').hidden=!R;if(!R)return;$('gm').href=gmaps(R);
  let d=0,n=1;for(let i=1;i<R.line.length;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(d+l>=n&&n<R.km-.3){const f=(n-d)/l;marks.push(new maplibregl.Marker({element:el('km',n)}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map));n++}d+=l}
  startM.getElement().style.zIndex=2;
  const f=sel.feel;say(R.km.toFixed(1).replace('.',',')+' km',{vatten:pct(R.water)+'vid vatten',tyst:pct(R.quiet)+'lugna vägar',upplyst:pct(R.lit)+'upplyst',grus:pct(R.soft)+'grus'}[f]);
@@ -87,6 +91,12 @@ worker.onmessage=({data:m})=>{if(m.job!==job)return;
  if(m.t==='routes'){busy=false;routes=m.routes;cur=0;draw(true)}
  if(m.t==='edit'){routes[m.r]=m.route;if(m.r===cur){draw();setEdit(true)}}};
 $('next').onclick=()=>{if(busy||!routes.length)return;setEdit(false);cur=(cur+1)%routes.length;draw(true)};
+// GPX är hela linjen, punkt för punkt, så löparappar följer exakt samma väg
+const gpx=R=>`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Run" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Run ${R.km.toFixed(1)} km</name><trkseg>${R.line.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"></trkpt>`).join('')}</trkseg></trk></gpx>`;
+$('gpx').onclick=async()=>{const R=routes[cur];if(!R)return;const f=new File([gpx(R)],`Run ${R.km.toFixed(1).replace('.','-')} km.gpx`,{type:'application/gpx+xml'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('flip').onclick=()=>{const R=routes[cur];if(busy||!R)return;R.line.reverse();R.wp.reverse();worker.postMessage({t:'flip',r:cur});draw();if(editing)setEdit(true)};
 $('edit').onclick=()=>{if(!busy&&routes.length)setEdit(!editing)};
 $('ran').onclick=()=>{const R=routes[cur];if(busy||!R||$('ran').className)return;mem.set('keys',[...new Set([...mem.get('keys',[]),...R.keys])]);$('ran').textContent='Sparad';$('ran').className='on'};
 const from=p=>{start=p;mem.set('at',p);map.jumpTo({center:p});ask()};
