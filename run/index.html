@@ -30,7 +30,7 @@ button{transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color
 #hp{width:84px;line-height:1.1;text-align:right;padding-bottom:4px;white-space:nowrap}#hp svg{display:block;width:84px;height:22px;overflow:visible;margin-bottom:3px}body:not(.running) #hp{display:none}
 .yta{fill:rgba(20,20,19,.1)}.kant{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.gjord{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .profil{display:block;width:100%;height:84px;margin:10px 0 6px;overflow:visible}.fr{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:46px;position:relative}.fr+.fr{border-top:.5px solid rgba(20,20,19,.1)}.fr b{font-weight:500;font-variant-numeric:tabular-nums}.fr i{position:absolute;left:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}#peek .t>span{display:block;line-height:1.35}#info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#len{font-weight:600}#len b{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.022em;font-variant-numeric:proportional-nums;font-kerning:normal;margin-right:5px}#len b s{text-decoration:none;margin:0 -.03em}#len.tal{font-weight:500;color:var(--dim);margin-bottom:2px;white-space:nowrap}#len.tal b{color:var(--ink);margin-left:-3px}
+#len{font-weight:600}#len b{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.012em;font-variant-numeric:proportional-nums;font-kerning:normal;margin-right:5px}#len b s{text-decoration:none;margin:0 -.01em}#len.tal{font-weight:500;color:var(--dim);margin-bottom:2px;white-space:nowrap}#len.tal b{color:var(--ink);margin-left:-1.5px}
 #next{color:var(--dim)}.half #next,.full #next{display:none}
 #go,#stop{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff}#go svg,.i svg,#tools svg{display:block;flex:none}#stop{background:var(--ink);}#stop::after{content:"";width:17px;height:17px;background:#fff;border-radius:4px}
 #body{transition:opacity .25s;flex:1;min-height:0;overflow:hidden;padding:0 22px calc(env(safe-area-inset-bottom) + 24px)}.full #body{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
@@ -75,10 +75,10 @@ h2{font-size:17px;font-weight:600;margin:30px 0 4px}#body p{margin:8px 0;color:v
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=17"></script>
+<script src="style.js?v=18"></script>
 <script>
 {
-const V='17',$=i=>document.getElementById(i),B=document.body.classList;
+const V='18',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -100,7 +100,7 @@ const to=(n,refit)=>{step=n;B.toggle('full',n===2);B.toggle('half',n===1);if(n<2
  $('grip').onclick=()=>to(step===2?0:step+1,true);addEventListener('resize',()=>{map.resize();to(step)})}
 const showSel=()=>{for(const k in W){$(k).value=sel[k];$(k).previousElementSibling.textContent=word(k,sel[k])}};
 for(const k in W){const s=$(k);for(const [v,t] of W[k])s.add(new Option(t,v));s.onchange=()=>{sel={...sel,[k]:k==='km'?+s.value:s.value};showSel();if(me&&!manual)start=me;ask()}}
-const keep=()=>kv.set('state',{sel,start,manual,routes,cur,running,at:Date.now()});
+const keep=()=>kv.set('state',{v:V,sel,start,manual,routes,cur,running,at:Date.now()});
 const worker=new Worker('worker.js?v='+V);
 const map=new maplibregl.Map({container:'map',style:KARTA,center:[16.3665,56.664],zoom:12.5,attributionControl:false,dragRotate:true,pitchWithRotate:false,maxPitch:0});
 map.addControl(new maplibregl.AttributionControl({compact:true}),'top-left');window._map=map;
@@ -121,7 +121,7 @@ map.on('style.load',()=>{
  const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=6;x.strokeStyle='#fff';x.beginPath();x.moveTo(19,14.5);x.lineTo(28.5,24);x.lineTo(19,33.5);x.stroke();
  map.addImage('pil',x.getImageData(0,0,48,48),{pixelRatio:2});
  map.addSource('ledp',{type:'geojson',data:empty});map.addLayer({id:'ledp',type:'symbol',source:'ledp',minzoom:11,maxzoom:13.6,layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-anchor':'center','text-justify':'center','text-max-width':9,'text-padding':8},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
- map.addLayer({id:'lednamn',type:'symbol',source:'leder',minzoom:13.6,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,-.95]},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
+ map.addLayer({id:'lednamn',type:'symbol',source:'leder',minzoom:13.6,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport','text-max-width':9},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
  map.addSource('rtg',{type:'geojson',data:empty});map.addLayer({id:'rtg',type:'line',source:'rtg',layout:L,paint:{'line-color':'#ffc2b1','line-width':['interpolate',['linear'],['zoom'],11,5,15,8]}},under);
  map.addLayer({id:'pil',type:'symbol',source:'rt',layout:{'symbol-placement':'line','symbol-spacing':['interpolate',['linear'],['zoom'],11,64,15,44],'icon-size':['interpolate',['linear'],['zoom'],11,.55,13,.7,15,1],'icon-image':'pil','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map'}});
  map.once('idle',()=>{const a=document.querySelector('.maplibregl-ctrl-attrib');a&&(a.classList.remove('maplibregl-compact-show'),a.removeAttribute('open'))});
@@ -318,7 +318,7 @@ const from=p=>{start=p;map.jumpTo({center:p});ask();near()};
  to(1);const st=await kv.get('state');saved=await kv.get('saved')||[];keys=await kv.get('keys');
  if(!keys){try{keys=JSON.parse(localStorage.getItem('run.keys'))||[];sel=Object.assign(sel,JSON.parse(localStorage.getItem('run.sel')))}catch{keys=keys||[]}if(keys.length)kv.set('keys',keys)}
  if(st&&st.sel)sel=Object.assign(sel,st.sel);showSel();
- keys=keys||[];gamla();if(st&&st.routes&&st.routes.length){routes=st.routes;cur=Math.min(st.cur||0,routes.length-1);start=st.start;manual=st.manual;if(st.running&&Date.now()-st.running<6*36e5){mode(st.running);gjort=await kv.get('gjort')||0;awake()}to(running?0:1);draw(!running);if(running)follow(true);restore()}else draw();
+ keys=keys||[];gamla();if(st&&st.routes&&st.routes.length){routes=st.routes;cur=Math.min(st.cur||0,routes.length-1);start=st.start;manual=st.manual;if(st.running&&Date.now()-st.running<6*36e5){mode(st.running);gjort=await kv.get('gjort')||0;awake()}to(running?0:1);draw(!running);if(running)follow(true);if(st.v!==V&&!running&&start)ask();else restore()}else draw();
  if(!running)fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(+v>+V&&!running&&!new URLSearchParams(location.search).get('v')?.startsWith(v+'.'))location.replace('?v='+v+'.'+Date.now())}).catch(()=>{});
  locate();setTimeout(()=>{if(!start){guess=true;from([16.3665,56.664])}},12000);
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
