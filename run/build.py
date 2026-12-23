@@ -142,9 +142,9 @@ for f in FILES:
     orter = []
     if os.path.exists(f + ".orter"):
         for l in open(f + ".orter"):
-            x, y, n = l.rstrip("\n").split("\t"); orter.append((float(x), float(y), n))
+            x, y, n, *t = l.rstrip("\n").split("\t"); orter.append((float(x), float(y), n, 1 if t and t[0] in ("town", "village", "suburb") else 0))
     def ort(p):
-        b = min(orter, key=lambda o: km([p, o[:2]]), default=None); return b[2] if b and km([p, b[:2]]) < 3.5 else ""
+        n = sorted((km([p, o[:2]]) * (1 if o[3] else 3), o[2]) for o in orter if abs(o[0] - p[0]) < .06 and abs(o[1] - p[1]) < .035); return n[0][1] if n and n[0][0] < 3.5 else ""
     relnod = {q for i, ps in h.led.items() if rel.rel[i][1] != "mtb" for p in ps for q in p}; extra = set(); nya = []
     kvar = set(h.gen)
     for g, ids in slingor([(i, h.ways[i][2]) for i in h.lys]):

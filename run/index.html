@@ -3,8 +3,8 @@
 <title>Run</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#fff">
-<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f8f6f0">
+<link rel="apple-touch-icon" href="icon.png?v=14"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--ink:#141413;--dim:#77746e;--acc:#ff4a1c;--fill:rgba(20,20,19,.06)}
@@ -15,31 +15,35 @@ body{position:fixed;inset:0}
 #map{position:absolute;inset:0;background:#f8f6f0}
 button,a.b{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center;white-space:nowrap}
 button:focus-visible,a.b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.on{color:var(--acc)!important}.g{color:var(--dim)}
+button{transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color .25s}button:active{transform:scale(.93);transition-duration:.08s}#grip:active{transform:none}
 .i{width:44px;height:44px;justify-content:center;flex:none}
 .glass,#sheet{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 36px rgba(40,34,20,.16)}
 #tools{position:absolute;right:14px;bottom:calc(var(--v,120px) + 14px);border-radius:26px;z-index:4;display:grid;padding:4px}
 #tools button{justify-content:center;width:44px;height:46px;border-radius:22px}#tools .on{background:var(--acc);color:#fff!important}
 #leder i{width:14px;height:14px;border-radius:50%;flex:none;margin-right:12px}#leder .r>button:first-child{min-height:44px}
-#near{position:absolute;left:14px;bottom:calc(var(--v,120px) + 14px);border-radius:24px;padding:0 18px;min-height:48px;z-index:4;color:var(--acc)}.snapv #near{transition:bottom .42s cubic-bezier(.22,1,.36,1)}
+#near{position:absolute;left:14px;bottom:calc(var(--v,120px) + 14px);border-radius:24px;padding:0 18px;min-height:48px;z-index:4;color:var(--ink);font-weight:600}.snapv #near{transition:bottom .42s cubic-bezier(.22,1,.36,1)}
 #sheet{position:absolute;left:8px;right:8px;top:0;height:90%;border-radius:32px;z-index:6;transform:translateY(100vh);display:flex;flex-direction:column;touch-action:none}
 #sheet.snap{transition:transform .42s cubic-bezier(.22,1,.36,1)}.snapv #tools{transition:bottom .42s cubic-bezier(.22,1,.36,1)}
 #grip{all:unset;display:block;width:100%;height:20px;cursor:grab;flex:none}#grip::after{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(20,20,19,.18);margin:8px auto 0}#grip:focus-visible::after{background:var(--acc)}
 #peek{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 14px 12px 22px;flex:none}
-#peek .t{min-width:0;flex:1}#peek .t span{display:block;line-height:1.35}#len{font-weight:600}
+#peek .t{min-width:0;flex:1}#peek .t>span{display:block;line-height:1.35}#info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#len{font-weight:600}#len b{font-size:46px;line-height:1;font-weight:700;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-right:6px}#len.tal{font-weight:500;color:var(--dim);margin-bottom:2px;white-space:nowrap}#len.tal b{color:var(--ink)}
 #next{color:var(--dim)}.half #next,.full #next{display:none}
-#go,#stop{width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff}#go svg{margin-left:3px}#stop{background:var(--ink)}#stop::after{content:"";width:17px;height:17px;background:#fff;border-radius:4px}
+#go,#stop{width:64px;height:64px;box-shadow:0 6px 18px rgba(255,74,28,.32);border-radius:50%;background:var(--acc);color:#fff}#go svg{margin-left:3px}#stop{background:var(--ink);box-shadow:0 6px 18px rgba(20,20,19,.22)}#stop::after{content:"";width:17px;height:17px;background:#fff;border-radius:4px}
 #body{flex:1;min-height:0;overflow:hidden;padding:0 22px calc(env(safe-area-inset-bottom) + 24px)}.full #body{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 #cards{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;margin:0 -22px;padding:2px 22px 12px;scrollbar-width:none;overscroll-behavior-x:contain}#cards::-webkit-scrollbar{display:none}
-#cards button{flex:none;width:122px;display:block;background:var(--fill);border-radius:20px;padding:10px 12px 11px;transition:background .25s,color .25s}#cards svg{display:block;width:98px;height:62px;margin-bottom:6px}#cards span{display:block;line-height:1.3}
+#cards .via{width:auto!important;min-width:122px}#cards button{flex:none;width:122px;display:block;background:var(--fill);border-radius:20px;padding:10px 12px 11px;transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color .25s}#cards svg{display:block;width:98px;height:62px;margin-bottom:6px}#cards span{display:block;line-height:1.3}
+#cards .sken{pointer-events:none;height:127px;background:linear-gradient(100deg,rgba(20,20,19,.05) 35%,rgba(20,20,19,.1) 50%,rgba(20,20,19,.05) 65%) 0 0/260% 100%;animation:sken 1.3s linear infinite}@keyframes sken{from{background-position:130% 0}to{background-position:-130% 0}}
+#cards circle{fill:var(--ink)}#cards .c circle{fill:#fff}#cards .vag{opacity:.45}
 #cards path{fill:none;stroke:var(--dim);stroke-width:2.6;stroke-linejoin:round;transition:stroke .25s}#cards .c{background:var(--ink);color:#fff}#cards .c path{stroke:var(--acc)}#cards .c .g{color:#b9b6b0}
 #say{line-height:2.15;padding:2px 0 8px;color:var(--dim)}
 .w{position:relative;color:var(--ink);background:var(--fill);border-radius:11px;padding:5px 10px;white-space:nowrap;cursor:pointer}
 .w select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:17px;cursor:pointer}.w:focus-within{outline:2px solid var(--acc)}
 .r{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:12px}.r>button:first-child:not(.i){flex:1;min-width:0;white-space:normal;padding:8px 0}
 .acts{justify-content:flex-start;margin-left:-10px;padding-bottom:8px}.acts a{margin-left:auto}
-h2{font-size:17px;font-weight:600;margin:20px 0 4px}#body p{margin:8px 0;color:var(--dim)}
+h2{font-size:17px;font-weight:600;margin:30px 0 4px}#body p{margin:8px 0;color:var(--dim)}
 .key{display:flex;align-items:center;gap:12px;min-height:36px}.key i{width:30px;height:30px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
-.km{width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:-.03em;line-height:1;box-shadow:0 1px 5px rgba(40,34,20,.35);pointer-events:none}
+.km{width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:-.03em;line-height:1;animation:in .3s backwards;box-shadow:0 1px 5px rgba(40,34,20,.35);pointer-events:none}
 .st{padding:4px 11px;border-radius:15px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;line-height:1.3;box-shadow:0 2px 8px rgba(40,34,20,.3);cursor:grab}.st::after{content:"";position:absolute;left:50%;top:calc(100% + 7px);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink);border:3.5px solid #fff;box-shadow:0 1px 5px rgba(40,34,20,.4)}
 .running .st{pointer-events:none}
 .ed{width:60px;height:60px;display:grid;place-items:center;cursor:grab}.ed::after{content:"";width:40px;height:40px;border-radius:50%;background:var(--acc);border:11px solid #fff;box-shadow:0 3px 14px rgba(40,34,20,.45);box-sizing:border-box}
@@ -47,8 +51,10 @@ h2{font-size:17px;font-weight:600;margin:20px 0 4px}#body p{margin:8px 0;color:v
 .me{width:22px;height:22px;border-radius:50%;background:#1677ff;border:3.5px solid #fff;box-shadow:0 1px 8px rgba(0,40,120,.45);pointer-events:none}
 #tools #komp.on{background:var(--ink)}
 .me .dir{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:conic-gradient(from -32deg,rgba(22,119,255,.5) 0 64deg,transparent 64deg);-webkit-mask:radial-gradient(circle,#000 12px,transparent 32px);mask:radial-gradient(circle,#000 12px,transparent 32px);z-index:-1}
-.maplibregl-ctrl-attrib{font-size:11px;background:rgba(255,255,255,.7)!important}.maplibregl-ctrl-top-left{top:env(safe-area-inset-top)}
-@media(prefers-reduced-motion:reduce){#sheet.snap,.snapv #tools{transition:none}}
+.maplibregl-ctrl-attrib{font-size:11px;background:rgba(255,255,255,.7)!important}.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){opacity:.45;background:none!important}.maplibregl-ctrl-top-left{top:env(safe-area-inset-top)}
+@keyframes in{from{opacity:0}}
+#body .r+.r{border-top:.5px solid rgba(20,20,19,.1)}#body .acts{border:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#sheet.snap,.snapv #tools{transition:none}}
 </style></head><body>
 <div id="map"></div>
 <div id="tools" class="glass"><button id="edit" aria-label="Redigera rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/></svg></button><button id="flip" aria-label="Byt håll"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button><button id="komp" aria-label="Vrid kartan åt mitt håll"><svg id="nal" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.5l4.2 9.5H7.8z" fill="#ff4a1c"/><path d="M12 21.5L7.8 12h8.4z" fill="currentColor" opacity=".32"/></svg></button><button id="loc" aria-label="Visa var jag är"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
@@ -67,7 +73,7 @@ h2{font-size:17px;font-weight:600;margin:20px 0 4px}#body p{margin:8px 0;color:v
 <script src="style.js?v=11"></script>
 <script>
 {
-const V='13',$=i=>document.getElementById(i),B=document.body.classList;
+const V='14',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -98,6 +104,7 @@ map.on('style.load',()=>{
  const under=map.getLayer('gatunamn')?'gatunamn':undefined,L={'line-join':'round','line-cap':'round'};
  map.addSource('grus',{type:'geojson',data:empty,tolerance:.6});map.addSource('leder',{type:'geojson',data:empty,tolerance:.5});
  map.addLayer({id:'grus',type:'line',source:'grus',minzoom:11,maxzoom:14,layout:L,paint:{'line-color':'#94602f','line-width':['interpolate',['linear'],['zoom'],11,.6,14,1.5]}},under);
+ map.addLayer({id:'grus2',type:'line',source:'grus',minzoom:14,filter:['==',['get','bred'],1],layout:L,paint:{'line-color':'#c79a6b','line-width':['interpolate',['linear'],['zoom'],14,1.6,17,8]}},under);
  const lw=(a,b,c)=>['interpolate',['linear'],['zoom'],10,a,13,b,16,c],col=['match',['get','t'],...Object.entries(LEDER).flat(),'#17724a'];
  map.addLayer({id:'led0',type:'line',source:'leder',layout:L,paint:{'line-color':'#fff','line-opacity':.9,'line-width':lw(3,5,8.5)}},under);
  map.addLayer({id:'led1',type:'line',source:'leder',layout:L,paint:{'line-color':col,'line-width':lw(1.6,2.8,5)}},under);
@@ -109,6 +116,7 @@ map.on('style.load',()=>{
  map.addImage('pil',x.getImageData(0,0,48,48),{pixelRatio:2});
  map.addSource('ledp',{type:'geojson',data:empty});map.addLayer({id:'ledp',type:'symbol',source:'ledp',minzoom:11,maxzoom:13.6,layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':.7,'text-justify':'auto','text-max-width':9,'text-padding':8},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
  map.addLayer({id:'lednamn',type:'symbol',source:'leder',minzoom:13.6,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,-.95]},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
+ map.addSource('rtg',{type:'geojson',data:empty});map.addLayer({id:'rtg',type:'line',source:'rtg',layout:L,paint:{'line-color':'#ffc2b1','line-width':['interpolate',['linear'],['zoom'],11,5,15,8]}},under);
  map.addLayer({id:'pil',type:'symbol',source:'rt',layout:{'symbol-placement':'line','symbol-spacing':['interpolate',['linear'],['zoom'],11,64,15,44],'icon-size':['interpolate',['linear'],['zoom'],11,.55,13,.7,15,1],'icon-image':'pil','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map'}});
  map.once('idle',()=>{const a=document.querySelector('.maplibregl-ctrl-attrib');a&&(a.classList.remove('maplibregl-compact-show'),a.removeAttribute('open'))});
  map.addImage('vat',RANDER,{pixelRatio:2});try{hojdkurvor(map)}catch(e){console.log('höjd',''+e)}
@@ -117,9 +125,13 @@ const el=(c,t='')=>{const d=document.createElement('div');d.className=c;d.textCo
 const startM=new maplibregl.Marker({element:el('st','Start'),draggable:true,anchor:'bottom',offset:[0,-15]});
 startM.on('dragend',()=>{const p=startM.getLngLat();start=[p.lng,p.lat];manual=true;ask()});
 const meM=new maplibregl.Marker({element:el('me')});meM.getElement().style.zIndex=4;
-const say=(a,b='')=>{$('len').textContent=a;$('info').textContent=b};
+const say=(a,b='')=>{const L=$('len'),m=/^(\d+(?:,\d+)?)( .*km)$/.exec(a);L.className=m?'tal':'';L.textContent='';if(m){const s=document.createElement('b');s.textContent=m[1];L.append(s,m[2])}else L.textContent=a;$('info').textContent=b};
+const lugnt=matchMedia('(prefers-reduced-motion:reduce)');
+const skelett=()=>{const C=$('cards');C.hidden=false;C.innerHTML='<button class="sken" tabindex="-1" aria-hidden="true"></button>'.repeat(4);if(step===1)put(stops()[1],true)};
 const pct=v=>Math.round(v*100)+' % ';
-function ask(){if(!start)return;busy=true;$('cards').style.opacity=.35;setEdit(false);say('Letar rundor');$('next').hidden=true;startM.setLngLat(start).addTo(map);worker.postMessage({t:'find',job:++job,lon:start[0],lat:start[1],...sel,run:keys})}
+// Första sökningen väntar in listan med slingor, högst sex sekunder
+let vantar=true,vill=false;const slingorKlara=()=>{if(!vantar)return;vantar=false;if(vill)ask()};setTimeout(slingorKlara,6000);
+function ask(){if(!start)return;busy=true;if(vantar){vill=true;say('Letar rundor');return}skelett();setEdit(false);say('Letar rundor');$('next').hidden=true;startM.setLngLat(start).addTo(map);worker.postMessage({t:'find',job:++job,lon:start[0],lat:start[1],...sel,run:keys})}
 function restore(){busy=true;worker.postMessage({t:'restore',job:++job,lon:routes[0].line[0][0],lat:routes[0].line[0][1],...sel,km:Math.max(sel.km,...routes.map(r=>r.km)),run:keys,routes:routes.map(r=>({line:r.line,wp:r.wp}))})}
 function dist(a,b){const k=Math.cos(a[1]*Math.PI/180);return Math.hypot((a[0]-b[0])*111.32*k,(a[1]-b[1])*110.574)}
 // Google Maps tar högst nio punkter mellan start och mål, så rundan delas i tio lika långa bitar
@@ -128,31 +140,37 @@ function gmaps(R){const c=p=>p[1].toFixed(5)+','+p[0].toFixed(5),P=[];let d=0,k=
 const same=(a,b)=>a.km.toFixed(3)===b.km.toFixed(3)&&a.line.length===b.line.length&&(''+a.line[0])===(''+b.line[0]);
 const isSaved=R=>saved.findIndex(s=>same(s.route,R));
 const fit=R=>{if(kompass&&!editing)return;const b=new maplibregl.LngLatBounds();R.line.forEach(p=>b.extend(p));map.fitBounds(b,{padding:{top:50,left:36,right:78,bottom:Math.min(vis,innerHeight*.66)+30},duration:500})};
+let ritar=0,sistRitad=null;
+function rita(R,anim){const me=++ritar,S=map.getSource('rt'),F=l=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:l}});if(!R){sistRitad=null;S.setData(empty);return}
+ if(!anim||lugnt.matches||sistRitad===R.line||document.hidden){sistRitad=R.line;S.setData(F(R.line));return}
+ sistRitad=R.line;const c=langs(R),T=c[c.length-1],t0=performance.now(),D=850;let j=1;const steg=t=>{if(me!==ritar)return;const x=Math.min(1,(t-t0)/D),e=1-(1-x)**3;if(x>=1){S.setData(F(R.line));return}while(j<c.length-1&&c[j]<e*T)j++;const a=R.line[j-1],b=R.line[j],k=(e*T-c[j-1])/((c[j]-c[j-1])||1);S.setData(F(R.line.slice(0,j).concat([[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]])));requestAnimationFrame(steg)};requestAnimationFrame(steg)}
 function draw(f){
- const R=routes[cur];for(const i of ['edit','flip','save','go','gm','gpx'])$(i).style.visibility=R?'':'hidden';
- if(!ready)return;marks.forEach(m=>m.remove());marks=[];map.getSource('rt').setData(R?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:R.line}}:empty);if(!R)return;
+ const R=routes[cur];for(const i of ['save','go','gm','gpx'])$(i).style.visibility=R?'':'hidden';for(const i of ['edit','flip'])$(i).style.display=R?'':'none';
+ if(!ready)return;marks.forEach(m=>m.remove());marks=[];rita(R,f&&!running);if(!R)return;
  $('gm').href=gmaps(R);
- let d=0,n=1;for(let i=1;i<R.line.length;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(d+l>=n&&n<R.km-.3){const f=(n-d)/l;marks.push(new maplibregl.Marker({element:el('km',n)}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map));n++}d+=l}
+ let d=0,n=1;for(let i=1;i<R.line.length;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(d+l>=n&&n<R.km-.3){const f=(n-d)/l;const E=el('km');{const s=el('kmi',n);E.className='';E.append(s);s.className='km';s.style.animationDelay=f&&!running?(120+650*n/R.km|0)+'ms':'0s'}marks.push(new maplibregl.Marker({element:E}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map));n++}d+=l}
  startM.setLngLat(R.line[0]).addTo(map);startM.getElement().style.zIndex=2;
- say(num(R.km),running&&ledNu>=0?'På '+ledText(leder[ledNu]):info(R));cards();if(step===1)put(stops()[1],true);
+  if(running)framme();else say(num(R.km),running&&ledNu>=0?'På '+ledText(leder[ledNu]):info(R));cards();if(step===1)put(stops()[1],true);
  $('next').hidden=routes.length<2||!!running;$('next').textContent=`${cur+1} av ${routes.length}`;$('next').setAttribute('aria-label',`Visa nästa förslag, nu ${cur+1} av ${routes.length}`);
  const s=isSaved(R)>=0;$('save').className=s?'i on':'i';$('save').setAttribute('aria-label',s?'Ta bort från sparade':'Spara rundan');$('save').querySelector('path').setAttribute('fill',s?'currentColor':'none');
  near();if(f)fit(R)}
-const info=R=>{const a={vatten:pct(R.water)+'vatten',tyst:pct(R.quiet)+'lugnt',upplyst:pct(R.lit)+'upplyst',land:pct(R.natur||0)+'natur',skog:pct(R.skog||0)+'skog',led:pct(R.led||0)+'led'}[sel.feel];return a?a+', '+pct(R.soft)+'grus':pct(R.soft)+'grus, '+pct(R.natur||0)+'natur'};
+const info=R=>{if(R.delar)return summa(R)+' km, '+utanKm(R.slinga);const a={vatten:pct(R.water)+'vatten',tyst:pct(R.quiet)+'lugnt',upplyst:pct(R.lit)+'upplyst',land:pct(R.natur||0)+'natur',skog:pct(R.skog||0)+'skog',led:pct(R.led||0)+'led'}[sel.feel];return a?a+', '+pct(R.soft)+'grus':pct(R.soft)+'grus, '+pct(R.natur||0)+'natur'};
+const LG=new WeakMap(),langs=R=>{const o=LG.get(R.line);if(o)return o;const c=[0];for(let i=1;i<R.line.length;i++)c.push(c[i-1]+dist(R.line[i-1],R.line[i]));LG.set(R.line,c);return c};
 // Förslagen som kort med rundans form
 function cards(){const C=$('cards');C.hidden=!routes.length;C.textContent='';routes.forEach((R,i)=>{const k=Math.cos(R.line[0][1]*Math.PI/180),X=R.line.map(p=>p[0]*k),Y=R.line.map(p=>-p[1]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,s=Math.min(92/w,56/h),n=Math.max(1,R.line.length/90|0);
- const d='M'+X.map((x,j)=>[x,Y[j]]).filter((_,j)=>j%n===0).map(([x,y])=>((x-x0)*s+(98-w*s)/2).toFixed(1)+' '+((y-y0)*s+(62-h*s)/2).toFixed(1)).join('L')+'Z';
- const b=document.createElement('button');b.className=i===cur?'c':'';b.setAttribute('aria-pressed',i===cur);b.innerHTML='<svg viewBox="0 0 98 62" aria-hidden="true"><path/></svg><span></span><span class="g"></span>';b.querySelector('path').setAttribute('d',d);const t=b.querySelectorAll('span');t[0].textContent=num(R.km);t[1].textContent=info(R).split(', ')[0];
+ const Q=X.map((x,j)=>[(x-x0)*s+(98-w*s)/2,(Y[j]-y0)*s+(62-h*s)/2]),bana=(a,z)=>'M'+Q.slice(a,z+1).filter((_,j,r)=>j%n===0||j===r.length-1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+ let v=bana(0,Q.length-1),u='';if(R.delar&&R.delar[0]+R.delar[2]>.15){const c=langs(R),a=c.findIndex(x=>x>=R.delar[0]),z=c.findIndex(x=>x>=R.km-R.delar[2]);u=bana(0,a)+bana(z<0?Q.length-1:z,Q.length-1);v=bana(a,z<0?Q.length-1:z)}
+ const b=document.createElement('button');b.className=i===cur?'c':'';b.setAttribute('aria-pressed',i===cur);b.innerHTML=`<svg viewBox="0 0 98 62" aria-hidden="true"><path class="vag" d="${u}"/><path d="${v}"/><circle cx="${Q[0][0].toFixed(1)}" cy="${Q[0][1].toFixed(1)}" r="3.4"/></svg><span></span><span class="g"></span>`;const t=b.querySelectorAll('span');t[0].textContent=num(R.km);t[1].textContent=R.delar?summa(R):info(R).split(', ')[0];if(R.delar)b.classList.add('via');b.setAttribute('aria-label',num(R.km)+' '+info(R));
  b.onclick=()=>{if(busy||i===cur)return;const l=C.scrollLeft;setEdit(false);cur=i;draw(true);keep();C.scrollLeft=l;C.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};C.append(b)})}
 const PEN=$('edit').querySelector('path').getAttribute('d');
 function setEdit(v){editing=v;$('map').classList.toggle('editing',v);$('edit').className=v?'on':'';$('edit').setAttribute('aria-label',v?'Klar med redigering':'Redigera rundan');$('edit').querySelector('path').setAttribute('d',v?'M5 13l5 5L19 7':PEN);eds.forEach(m=>m.remove());eds=[];const R=routes[cur];if(v&&R)R.wp.forEach((p,i)=>{const m=new maplibregl.Marker({element:el('ed'),draggable:true}).setLngLat(p).addTo(map);m.getElement().style.zIndex=3;m.on('dragend',()=>{const q=m.getLngLat();worker.postMessage({t:'edit',job,r:cur,i,lon:q.lng,lat:q.lat})});eds.push(m)})}
-worker.onmessage=({data:m})=>{if(m.job!==job)return;if(m.t!=='edit')$('cards').style.opacity=1;
- if(m.t==='fel'){busy=false;console.log(m.detail);if(!routes.length||$('len').textContent==='Letar rundor'){routes=[];draw();say(m.text)}return}
- if(m.t==='restored'){busy=false;m.routes.forEach((r,i)=>{if(r&&routes[i])Object.assign(routes[i],{...r,line:routes[i].line,wp:routes[i].wp})});draw();keep();arrive();return}
+worker.onmessage=({data:m})=>{if(m.job!==job)return;
+ if(m.t==='fel'){busy=false;console.log(m.detail);if(!routes.length||!$('len').className){routes=[];draw();say(m.text)}return}
+ if(m.t==='restored'){busy=false;m.routes.forEach((r,i)=>{if(r&&routes[i])Object.assign(routes[i],{...r,line:routes[i].line,wp:routes[i].wp,delar:routes[i].delar,varv:routes[i].varv,slinga:routes[i].slinga})});draw();keep();arrive();return}
  if(m.t==='routes'){busy=false;routes=m.routes;cur=0;draw(true);keep()}
- if(m.t==='edit'){routes[m.r]=m.route;if(m.r===cur){draw();setEdit(editing)}keep()}};
+ if(m.t==='edit'){routes[m.r]=m.route;if(m.r===cur){sistRitad=m.route.line;draw();setEdit(editing)}keep()}};
 $('next').onclick=()=>{if(busy||!routes.length)return;setEdit(false);cur=(cur+1)%routes.length;draw(true);keep()};
-$('flip').onclick=()=>{const R=routes[cur];if(busy||!R)return;const i=isSaved(R);R.line.reverse();R.wp.reverse();if(i>=0&&saved[i].route!==R){saved[i].route=JSON.parse(JSON.stringify(R));kv.set('saved',saved)}worker.postMessage({t:'flip',r:cur});draw();if(editing)setEdit(true);keep()};
+$('flip').onclick=()=>{const R=routes[cur];if(busy||!R)return;const i=isSaved(R);R.line.reverse();R.wp.reverse();if(R.delar)R.delar.reverse();if(i>=0&&saved[i].route!==R){saved[i].route=JSON.parse(JSON.stringify(R));kv.set('saved',saved)}worker.postMessage({t:'flip',r:cur});draw();if(editing)setEdit(true);keep()};
 $('edit').onclick=()=>{if(busy||!routes.length)return;setEdit(!editing);if(editing){to(0);fit(routes[cur])}else if(running)follow(true)};
 $('loc').onclick=()=>{touched=0;locate();if(me)map.easeTo({center:me,zoom:Math.max(map.getZoom(),15),offset:[0,-vis/2],duration:600});};
 // Leder och slingor
@@ -162,27 +180,27 @@ function ritaLeder(){if(!ready||!leder.length)return;map.getSource('leder').setD
  const F=[];leder.forEach((l,i)=>{if(!l.n||l.t==='mtb')return;let d=0,n=l.km?l.km/3:1;for(const g of l.g)for(let j=1;j<g.length;j++){d+=dist(g[j-1],g[j]);if(d>=n){F.push({type:'Feature',properties:{n:l.n,t:l.t,i},geometry:{type:'Point',coordinates:g[j]}});n=l.km?1e9:d+2.5}}});map.getSource('ledp').setData({type:'FeatureCollection',features:F})}
 // meter till närmaste punkt på linjen, och var den ligger
 function narmast(l,p){let m=1e9,at=null;const k=111.32*Math.cos(p[1]*Math.PI/180);for(const g of l.g)for(let i=1;i<g.length;i++){const ax=(g[i-1][0]-p[0])*k,ay=(g[i-1][1]-p[1])*110.574,bx=(g[i][0]-p[0])*k,by=(g[i][1]-p[1])*110.574,L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,-(ax*(bx-ax)+ay*(by-ay))/L)):0,x=ax+t*(bx-ax),y=ay+t*(by-ay),d=Math.hypot(x,y);if(d<m){m=d;at=[p[0]+x/k,p[1]+y/110.574]}}return[m,at]}
-const ledText=l=>l.n||{vandring:'Vandringsled',motion:'Motionsspår',mtb:'Mtb-spår'}[l.t];
+const snygg=n=>n.replace(/,?\s*(\d+(?:[.,]\d+)?)\s*km\b/i,' $1 km').replace(/(\d)\.(\d)/,'$1,$2').trim(),utanKm=n=>n.replace(/[,\s(]*\d+(?:[.,]\d+)?\s*km\b\)?/i,'').trim()||n;
+const ledText=l=>l.n?snygg(l.n):{vandring:'Vandringsled',motion:'Motionsspår',mtb:'Mtb-spår'}[l.t];
 function valj(i,visa){vald=i;if(ready)map.setFilter('ledV',['==',['get','i'],i]);if(i<0){near();return}const l=leder[i];if(visa){const b=new maplibregl.LngLatBounds();L0(l).forEach(p=>b.extend(p));const p=me||start;if(!l.km&&p){const a=narmast(l,p)[1];map.easeTo({center:a,zoom:12.5,offset:[0,-vis/2]})}else map.fitBounds(b,{padding:{top:60,left:40,right:78,bottom:vis+70},duration:500})}touched=Date.now();near()}
 function listaLeder(){const D=$('leder'),p=me||start;D.textContent='';if(!p)return;const N=leder.map((l,i)=>[narmast(l,p)[0],l,i]).filter(x=>x[0]<20).sort((a,b)=>a[0]-b[0]).slice(0,10);if(!N.length){const e=document.createElement('p');e.textContent='Inga märkta leder inom två mil.';D.append(e)}
  for(const [d,l,i] of N){const r=el('r'),b=document.createElement('button'),c=document.createElement('i'),t=document.createElement('span'),e=document.createElement('span');c.style.background=LEDER[l.t];t.textContent=ledText(l)+(l.km&&!/\d\s?km/i.test(l.n)?', '+num(l.km):'');e.textContent=d<.05?'här':d<1?Math.round(d*100)*10+' m':num(d);e.className='g';b.append(c,t);b.onclick=()=>{to(0);valj(i,true)};r.append(b,e);D.append(r)}}
-// En rund slinga blir en runda som startar där slingan ligger närmast dig
-function springSlinga(){const l=leder[vald];if(!l)return;let P=l.g.map(g=>g.slice()),c=P.shift();while(P.length){const e=c[c.length-1];let b=0,bd=1e9,rev=false;P.forEach((g,i)=>{const a=dist(g[0],e),z=dist(g[g.length-1],e);if(a<bd){bd=a;b=i;rev=false}if(z<bd){bd=z;b=i;rev=true}});const g=P.splice(b,1)[0];c=c.concat(rev?g.reverse():g)}
- const p=me||start;let s=0,sd=1e9;c.forEach((q,i)=>{const d=dist(q,p);if(d<sd){sd=d;s=i}});c=c.slice(s).concat(c.slice(0,s));const pts=[c[0]];let d=0;for(let i=1;i<c.length;i++){d+=dist(c[i-1],c[i]);if(d>.12){pts.push(c[i]);d=0}}
- start=c[0];manual=true;guess=false;busy=true;setEdit(false);$('cards').style.opacity=.35;say('Hämtar slingan');valj(-1);to(1);worker.postMessage({t:'slinga',job:++job,lon:start[0],lat:start[1],...sel,km:Math.max(10,(l.km||10)*2),pts,run:keys})}
+// Slingan blir en runda från där du är: dit, runt och hem
+function springSlinga(){const i=vald;if(!leder[i])return;if(me)start=me;manual=guess=false;busy=true;setEdit(false);skelett();say('Räknar vägen dit');valj(-1);to(1);worker.postMessage({t:'slinga',job:++job,i,lon:start[0],lat:start[1],...sel,run:keys})}
 // Grusvägar och stigar syns även när man är utzoomad. Kartrutorna är samma som rundorna räknas på.
 const gr=new Map();let gi=null;
-async function grus(){if(!ready||map.getZoom()<11||map.getZoom()>14.2)return;try{gi=gi||new Set(await(await fetch('d/index.json?v='+V)).json());const b=map.getBounds(),new_=[];for(let y=Math.floor(b.getSouth()/.05);y<=Math.floor(b.getNorth()/.05);y++)for(let x=Math.floor(b.getWest()/.1);x<=Math.floor(b.getEast()/.1);x++){const k=y+'_'+x;if(gi.has(k)&&!gr.has(k)){gr.set(k,null);new_.push(k)}}
+async function grus(){if(!ready||map.getZoom()<11||map.getZoom()>16)return;try{gi=gi||new Set(await(await fetch('d/index.json?v='+V)).json());const b=map.getBounds(),new_=[];for(let y=Math.floor(b.getSouth()/.05);y<=Math.floor(b.getNorth()/.05);y++)for(let x=Math.floor(b.getWest()/.1);x<=Math.floor(b.getEast()/.1);x++){const k=y+'_'+x;if(gi.has(k)&&!gr.has(k)){gr.set(k,null);new_.push(k)}}
  if(!new_.length||new_.length>40){if(new_.length>40)new_.forEach(k=>gr.delete(k));return}
- await Promise.all(new_.map(async k=>{try{const a=await(await fetch(`d/${k}.json?v=${V}`)).json(),G=[];for(const w of a){if(!(w[1]&1)||!(w[0]<6||w[0]===8))continue;let x=w[2],y=w[3];const l=[[x/1e6,y/1e6]];for(let i=4;i<w.length;i+=2){x+=w[i];y+=w[i+1];l.push([x/1e6,y/1e6])}G.push(l)}gr.set(k,G)}catch{gr.delete(k)}}));
- map.getSource('grus').setData({type:'FeatureCollection',features:[...gr.values()].filter(Boolean).map(g=>({type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:g}}))})}catch(e){console.log('grus',''+e)}}
+ await Promise.all(new_.map(async k=>{try{const a=await(await fetch(`d/${k}.json?v=${V}`)).json(),G=[],H=[];for(const w of a){if(!(w[1]&1)||w[0]>12)continue;let x=w[2],y=w[3];const l=[[x/1e6,y/1e6]];for(let i=4;i<w.length;i+=2){x+=w[i];y+=w[i+1];l.push([x/1e6,y/1e6])}(w[0]>5?H:G).push(l)}gr.set(k,[G,H])}catch{gr.delete(k)}}));
+ map.getSource('grus').setData({type:'FeatureCollection',features:[...gr.values()].filter(Boolean).flatMap(x=>x.map((g,i)=>({type:'Feature',properties:{bred:i},geometry:{type:'MultiLineString',coordinates:g}})))})}catch(e){console.log('grus',''+e)}}
 let gt=0;map.on('moveend',()=>{clearTimeout(gt);gt=setTimeout(grus,350)});
 // Enkelt tryck väljer en led, men väntar så att dubbeltryck kan zooma
 let tryck=0;map.on('click',e=>{clearTimeout(tryck);if(editing||!map.getLayer('led1'))return;const p=e.point;tryck=setTimeout(()=>{if(map.isZooming())return;const a=map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]],{layers:['led1']});if(a.length)valj(a[0].properties.i);else if(vald>=0&&ledNu<0)valj(-1)},320)});map.on('dblclick',()=>clearTimeout(tryck));map.on('zoomstart',()=>clearTimeout(tryck));
-fetch('d/leder.json?v='+V).then(r=>r.ok?r.json():[]).then(l=>{leder=l;ritaLeder();if(step===2)listaLeder();paLed()}).catch(()=>{});
+fetch('d/leder.json?v='+V).then(r=>r.ok?r.json():[]).then(l=>{leder=l;worker.postMessage({t:'slingor',l:l.map((x,i)=>({...x,i})).filter(x=>x.rund&&x.t!=='mtb'&&x.km>=.6)});slingorKlara();ritaLeder();if(step===2)listaLeder();paLed()})
+.catch(()=>slingorKlara());
 // Står du på en led när du springer visas namnet, och leden lyser upp
 let ledNu=-1;
-function paLed(){let b=-1,bd=.035;if(me&&running)leder.forEach((l,i)=>{if(l.t==='mtb')return;const d=narmast(l,me)[0];if(d<bd){bd=d;b=i}});if(b===ledNu)return;const f=ledNu;ledNu=b;if(b>=0){if(ready)map.setFilter('ledV',['==',['get','i'],b]);vald=b;$('info').textContent='På '+ledText(leder[b])}else if(routes[cur]){$('info').textContent=info(routes[cur]);if(vald===f)valj(-1)}}
+function paLed(){let b=-1,bd=.035;if(me&&running)leder.forEach((l,i)=>{if(l.t==='mtb')return;const d=narmast(l,me)[0];if(d<bd){bd=d;b=i}});if(b===ledNu)return;const f=ledNu;ledNu=b;if(b>=0){if(ready)map.setFilter('ledV',['==',['get','i'],b]);vald=b;framme()}else if(routes[cur]){if(running)framme();if(vald===f)valj(-1)}}
 // Sparade rundor
 $('save').onclick=async()=>{const R=routes[cur];if(!R)return;const i=isSaved(R);if(i>=0)saved.splice(i,1);else saved.unshift({at:Date.now(),sel:{...sel},route:JSON.parse(JSON.stringify(R))});const ok=await kv.set('saved',saved);draw();if(!ok)say('Kunde inte spara på telefonen')};
 function list(){const L=$('list');L.textContent='';if(!saved.length){const p=document.createElement('p');p.textContent='Tryck på bokmärket så hamnar rundan här.';L.append(p);return}
@@ -198,6 +216,11 @@ $('gpx').onclick=async()=>{const R=routes[cur];if(!R)return;const f=new File([gp
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 // Springa: bara kartan. Den följer dig, och väntar åtta sekunder om du själv flyttar den.
+// Hur långt du kommit längs rundan. Söker bara framåt, så varv och vägen hem räknas rätt.
+let gjort=0;
+function framme(){const R=routes[cur];if(!R||!running)return;if(me){const c=langs(R),k=111.32*Math.cos(me[1]*Math.PI/180);let b=.045,x=-1;for(let i=1;i<c.length;i++){if(c[i]<gjort-.05)continue;if(c[i-1]>gjort+(gjort?.8:.4))break;const a=R.line[i-1],z=R.line[i],ax=(a[0]-me[0])*k,ay=(a[1]-me[1])*110.574,bx=(z[0]-me[0])*k,by=(z[1]-me[1])*110.574,L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,-(ax*(bx-ax)+ay*(by-ay))/L)):0,d=Math.hypot(ax+t*(bx-ax),ay+t*(by-ay));if(d<b-.004){b=d;x=c[i-1]+(c[i]-c[i-1])*t}}if(x>gjort){gjort=x;kv.set('gjort',gjort)}
+  if(ready&&gjort>.02){const j=c.findIndex(v=>v>=gjort),l=R.line.slice(0,j<0?c.length:j);if(l.length>1)map.getSource('rtg').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:l}})}}
+ say(gjort.toFixed(1).replace('.',',')+' av '+num(R.km),ledNu>=0?'På '+ledText(leder[ledNu]):info(R))}
 // Kompass. Tryck: kartan vrids åt mitt håll. Tryck igen: norr uppåt. Vrider man själv med två fingrar släpper den.
 let kompass=false,riktning=null,fingrar=0,lyssnar=false,senast=0;
 const kil=(()=>{const d=el('dir');d.hidden=true;meM.getElement().append(d);return d})(),vinkel=(a,b)=>((b-a+540)%360)-180;
@@ -223,7 +246,7 @@ document.addEventListener('visibilitychange',awake);
 function follow(first){const R=routes[cur];if(kompass&&!first)return;if(!running||!R||editing||Date.now()-touched<8000&&!first)return;if(me&&(!first||R.line.some(p=>dist(p,me)<1.5)))map.easeTo({center:me,offset:[0,-vis/2],...(first&&{zoom:15.6}),duration:first?700:900});else if(first)fit(R)}
 for(const e of ['dragstart','zoomstart','rotatestart'])map.on(e,x=>{if(x.originalEvent)touched=Date.now()});
 function mode(t){running=t;B.toggle('running',!!t);$('ask').hidden=!t;$('plan').hidden=$('rest').hidden=!!t;$('go').hidden=!!t;$('stop').hidden=!t;$('flip').hidden=!!t}
-function setRun(t){mode(t);setEdit(false);keep();touched=0;to(t?0:1);draw(!t);paLed();if(t){awake();follow(true)}else{lock&&lock.release().catch(()=>{});lock=null;stallKompass(false)}}
+function setRun(t){gjort=0;kv.set('gjort',0);if(ready)map.getSource('rtg').setData(empty);mode(t);setEdit(false);keep();touched=0;to(t?0:1);draw(!t);paLed();if(t){awake();follow(true)}else{lock&&lock.release().catch(()=>{});lock=null;stallKompass(false)}}
 $('go').onclick=()=>{if(routes.length)setRun(Date.now())};
 $('stop').onclick=()=>to(step?0:1);$('quit').onclick=()=>setRun(0);
 $('ran').onclick=()=>{const f=p=>Math.round(p[0]*1e5)+','+Math.round(p[1]*1e5),L=routes[cur].line,s=new Set(keys);for(let i=1;i<L.length;i++){const a=f(L[i-1]),b=f(L[i]);s.add(a<b?a+' '+b:b+' '+a)}keys=[...s];kv.set('keys',keys);setRun(0);say('Gatorna är sparade');setTimeout(()=>{if(!busy)draw()},2500)};
@@ -231,10 +254,12 @@ $('ran').onclick=()=>{const f=p=>Math.round(p[0]*1e5)+','+Math.round(p[1]*1e5),L
 const NEAR=.15;let watch=null;
 function place(p){const n=!me;me=[p.coords.longitude,p.coords.latitude];if(p.coords.heading!==null&&p.coords.speed>1&&Date.now()-senast>5000){riktning=p.coords.heading;nal()}fixAt=Date.now();denied=false;meM.setLngLat(me).addTo(map);
  if(!start||guess){guess=fresh=false;from(me)}else{arrive();follow(n)}
- near();paLed()}
+ near();paLed();framme()}
 // Öppnas appen på en ny plats räknas nya rundor därifrån. Sparade rundor och en start du själv satt ligger kvar.
 function arrive(){if(!fresh||busy||!me||!start)return;fresh=false;if(!running&&!manual&&!editing&&dist(me,start)>NEAR&&routes[cur]&&isSaved(routes[cur])<0)from(me)}
-function near(){const b=$('near'),l=vald>=0&&!editing&&!running?leder[vald]:null,far=me&&start&&!running&&!editing&&dist(me,start)>NEAR;b.hidden=!(l||far||denied&&!me);b.textContent=l?(l.rund?'Spring ':'')+ledText(l):far?'Starta där jag är':'Tillåt din plats';b.disabled=!!l&&!l.rund}
+const ett=k=>k.toFixed(1).replace('.',',').replace(/,0$/,'');
+const summa=R=>R.delar[0]+R.delar[2]<.15?(R.varv>1?R.varv+' × ':'')+ett(R.delar[1]):`${ett(R.delar[0])} + ${R.varv>1?R.varv+' × ':''}${ett(R.delar[1])} + ${ett(R.delar[2])}`;
+function near(){const b=$('near'),l=vald>=0&&!editing&&!running?leder[vald]:null,far=me&&start&&!running&&!editing&&dist(me,start)>NEAR;b.hidden=!(l||far||denied&&!me);b.textContent=l?(l.rund&&l.t!=='mtb'?'Spring till ':'')+ledText(l):far?'Starta där jag är':'Tillåt din plats';b.disabled=!!l&&(!l.rund||l.t==='mtb')}
 function locate(){const g=navigator.geolocation;if(!g)return;if(watch!==null)g.clearWatch(watch);const o={enableHighAccuracy:true,maximumAge:0,timeout:20000},bad=e=>{denied=e.code===1;near()};watch=g.watchPosition(place,bad,o);g.getCurrentPosition(place,bad,{...o,maximumAge:5000})}
 const back=()=>{if(!document.hidden&&Date.now()-fixAt>4000)locate()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-fixAt>6e5)fresh=true;back()});addEventListener('pageshow',back);addEventListener('focus',back);
@@ -244,7 +269,7 @@ const from=p=>{start=p;map.jumpTo({center:p});ask();near()};
  to(1);const st=await kv.get('state');saved=await kv.get('saved')||[];keys=await kv.get('keys');
  if(!keys){try{keys=JSON.parse(localStorage.getItem('run.keys'))||[];sel=Object.assign(sel,JSON.parse(localStorage.getItem('run.sel')))}catch{keys=keys||[]}if(keys.length)kv.set('keys',keys)}
  if(st&&st.sel)sel=Object.assign(sel,st.sel);showSel();
- if(st&&st.routes&&st.routes.length){routes=st.routes;cur=Math.min(st.cur||0,routes.length-1);start=st.start;manual=st.manual;if(st.running&&Date.now()-st.running<6*36e5){mode(st.running);awake()}to(running?0:1);draw(!running);if(running)follow(true);restore()}else draw();
+ if(st&&st.routes&&st.routes.length){routes=st.routes;cur=Math.min(st.cur||0,routes.length-1);start=st.start;manual=st.manual;if(st.running&&Date.now()-st.running<6*36e5){mode(st.running);gjort=await kv.get('gjort')||0;awake()}to(running?0:1);draw(!running);if(running)follow(true);restore()}else draw();
  locate();setTimeout(()=>{if(!start){guess=true;from([16.3665,56.664])}},12000);
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 })();

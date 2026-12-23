@@ -27,7 +27,7 @@ jobs:
           import sys,json
           for l in sys.stdin:
               d=json.loads(l.strip('\x1e\n ') or '{}')
-              if d.get('geometry',{}).get('type')=='Point' and d['properties'].get('name'): print(*d['geometry']['coordinates'],d['properties']['name'],sep='\t')" > /tmp/$r.osm.pbf.orter; wc -l /tmp/$r.osm.pbf.orter; done
+              if d.get('geometry',{}).get('type')=='Point' and d['properties'].get('name'): print(*d['geometry']['coordinates'],d['properties']['name'],d['properties'].get('place',''),sep='\t')" > /tmp/$r.osm.pbf.orter; wc -l /tmp/$r.osm.pbf.orter; done
           rm -rf run/d && python run/build.py run/d /tmp/kalmar.osm.pbf /tmp/stockholm.osm.pbf && du -sh run/d
       - run: |
           git config user.name karta && git config user.email karta@users.noreply.github.com
