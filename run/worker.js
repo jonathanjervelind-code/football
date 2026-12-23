@@ -1,7 +1,7 @@
 // Räknar fram rundor. Allt sker på telefonen, positionen skickas ingenstans.
 const V = new URL(location).searchParams.get('v') || '';
 const BASE = [1, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.2, 1.35, 1.45, 1.5, 1.8, 2.4, 3.2, 5]; // samma ordning som CLS i build.py
-const SOFT = 1, LIT = 2, WALK = 4, CROSS = 8, WATER = 16, LOUD = 32, MINF = .45;
+const SOFT = 1, LIT = 2, WALK = 4, CROSS = 8, WATER = 16, LOUD = 32, NATUR = 64, STAD = 128, SKOG = 256, MINF = .45;
 let index, loaded = new Set(), rows = [], G = null, C = null, routes = [], KX, KY = 110574;
 
 async function load(lon, lat, km) {
@@ -34,7 +34,8 @@ function snap(x, y) {
   return b;
 }
 const ekey = e => { const a = G.A[e], b = G.B[e]; const f = i => Math.round(G.X[i] / KX * 1e5) + ',' + Math.round(G.Y[i] / KY * 1e5); const p = f(a), q = f(b); return p < q ? p + ' ' + q : q + ' ' + p };
-function costs(o) {
+// extra: 'grus' eller 'natur' ger förslag med annan karaktär än grundvalet
+function costs(o, extra) {
   const run = new Set(o.run || []); C = new Float64Array(G.m); G.old = new Uint8Array(G.m);
   for (let e = 0; e < G.m; e++) {
     const k = G.K[e], f = G.F[e]; let c = BASE[k];
@@ -47,6 +48,11 @@ function costs(o) {
     if (o.feel === 'tyst') c *= f & LOUD ? 2 : 1;
     if (o.feel === 'upplyst' && !(f & LIT)) c *= 2;
     if (o.feel === 'grus' && !(f & SOFT)) c *= 1.9;
+    if (o.feel === 'land') c *= (f & NATUR ? 1 : 1.7) * (f & STAD ? 1.5 : 1);
+    if (o.feel === 'skog') c *= (f & SKOG ? 1 : 1.9) * (f & STAD ? 1.3 : 1);
+    if (o.feel !== 'upplyst') c *= (f & STAD ? 1.3 : 1) * (f & SOFT ? 1 : 1.15);
+    if (extra === 'grus' && !(f & SOFT)) c *= 1.7;
+    if (extra === 'natur') c *= (f & NATUR ? 1 : 1.5) * (f & STAD ? 1.5 : 1);
     if (run.size) { const old = run.has(ekey(e)); G.old[e] = old ? 1 : 0; if (o.streets === 'nya' ? old : !old) c *= 1.7 }
     C[e] = G.L[e] * c;
   }
@@ -70,29 +76,31 @@ function clean(es, s) {
   return { es: out, ns, len: ds[ds.length - 1] };
 }
 function through(wp) { const used = new Set(); let es = []; for (let i = 1; i < wp.length; i++) { const p = path(wp[i - 1], wp[i], used); if (!p) return null; for (const e of p) used.add(e); es = es.concat(p) } const R = clean(es, wp[0]); return R.es.length ? Object.assign(R, { wp }) : null }
-function loop(s, km, th, ph) {
-  const T = km * 1000; let r = T / (2 * Math.PI * 1.25), best = null;
+// lang = 1 ger en rund slinga, högre ger en utdragen som når längre ut
+function loop(s, km, th, ph, lang = 1) {
+  const T = km * 1000, bred = lang > 1 ? .62 : 1; let r = T / (2 * Math.PI * 1.25), best = null;
   for (let i = 0; i < 7; i++) {
-    const cx = G.X[s] + r * Math.cos(th), cy = G.Y[s] + r * Math.sin(th), wp = [s];
-    for (const f of [.27 + ph, .5, .73 - ph]) { const a = th + Math.PI + f * 2 * Math.PI, n = snap(cx + r * Math.cos(a), cy + r * Math.sin(a)); if (n >= 0 && n !== wp[wp.length - 1]) wp.push(n) } wp.push(s);
+    const wp = [s];
+    for (const f of [.27 + ph, .5, .73 - ph]) { const a = f * 2 * Math.PI, u = r * lang * (1 - Math.cos(a)), v = r * bred * Math.sin(a), n = snap(G.X[s] + u * Math.cos(th) - v * Math.sin(th), G.Y[s] + u * Math.sin(th) + v * Math.cos(th)); if (n >= 0 && n !== wp[wp.length - 1]) wp.push(n) } wp.push(s);
     const R = through(wp); if (!R) break; R.off = Math.abs(R.len - T) / T; if (!best || R.off < best.off) best = R; if (R.off < .025) break; r *= Math.min(1.7, Math.max(.6, T / R.len));
   }
   return best;
 }
 function judge(R, o) {
-  const { X, Y, L, K, F } = G, seen = new Set(); let w = 0, lit = 0, soft = 0, big = 0, loud = 0, rep = 0, cross = 0, st = 0, old = 0;
-  for (const e of R.es) { const f = F[e], l = L[e]; if (seen.has(e)) rep += l; seen.add(e); if (f & WATER) w += l; if (f & LIT) lit += l; if (f & SOFT) soft += l; if (f & LOUD) loud += l; if (f & CROSS) cross++; if (K[e] >= 11 && K[e] <= 13 && !(f & WALK)) big += l; if (K[e] === 14) st += l; if (G.old[e]) old += l }
+  const { X, Y, L, K, F } = G, seen = new Set(); let w = 0, lit = 0, soft = 0, big = 0, loud = 0, rep = 0, cross = 0, st = 0, old = 0, nat = 0, stad = 0, skog = 0;
+  for (const e of R.es) { const f = F[e], l = L[e]; if (seen.has(e)) rep += l; seen.add(e); if (f & WATER) w += l; if (f & LIT) lit += l; if (f & SOFT) soft += l; if (f & LOUD) loud += l; if (f & CROSS) cross++; if (f & NATUR) nat += l; if (f & STAD) stad += l; if (f & SKOG) skog += l; if (K[e] >= 11 && K[e] <= 13 && !(f & WALK)) big += l; if (K[e] === 14) st += l; if (G.old[e]) old += l }
   const S = []; let d = 0; for (let i = 1; i < R.ns.length; i++) { const a = R.ns[i - 1], b = R.ns[i], l = Math.hypot(X[a] - X[b], Y[a] - Y[b]), n = Math.max(1, Math.ceil(l / 25)); for (let j = 0; j < n; j++) S.push([X[a] + (X[b] - X[a]) * j / n, Y[a] + (Y[b] - Y[a]) * j / n, d + l * j / n]); d += l }
   const g = new Map(), k = (x, y) => Math.floor(x / 30) * 1e6 + Math.floor(y / 30); for (const p of S) { const q = k(p[0], p[1]); g.has(q) ? g.get(q).push(p) : g.set(q, [p]) }
   let par = 0; for (const p of S) { let hit = 0; for (let i = -1; i < 2 && !hit; i++) for (let j = -1; j < 2 && !hit; j++) for (const q of g.get(k(p[0] + i * 30, p[1] + j * 30)) || []) { const a = Math.abs(q[2] - p[2]); if (a > 200 && d - a > 200 && Math.hypot(q[0] - p[0], q[1] - p[1]) < 30) { hit = 1; break } } par += hit }
   let turns = 0; for (let i = 2; i < S.length - 2; i += 2) { const a = Math.atan2(S[i][1] - S[i - 2][1], S[i][0] - S[i - 2][0]), b = Math.atan2(S[i + 2][1] - S[i][1], S[i + 2][0] - S[i][0]); let t = Math.abs(a - b); if (t > Math.PI) t = 2 * Math.PI - t; if (t > 1) turns++ }
-  const T = R.len, km = T / 1000; Object.assign(R, { seen, water: w / T, lit: lit / T, soft: soft / T, quiet: 1 - loud / T, fresh: 1 - old / T, par: par / S.length });
-  const want = { vatten: R.water, tyst: R.quiet, upplyst: R.lit, grus: R.soft }[o.feel] || 0;
+  const T = R.len, km = T / 1000; Object.assign(R, { seen, water: w / T, lit: lit / T, soft: soft / T, quiet: 1 - loud / T, fresh: 1 - old / T, natur: nat / T, stad: stad / T, skog: skog / T, par: par / S.length });
+  const want = { vatten: R.water, tyst: R.quiet, upplyst: R.lit, grus: R.soft, land: R.natur * .6 + (1 - R.stad) * .4, skog: R.skog }[o.feel] || 0;
   R.score = R.off * 9 + R.par * 5 + big / T * 3 - want * 2.2 + (turns / km) * (o.pass === 'lugnt' ? .05 : .14) + (cross / km) * (o.pass === 'lugnt' ? 0 : .06) + st / 300 - (o.streets === 'nya' ? R.fresh : 1 - R.fresh) * .8;
+  if (o.feel !== 'upplyst') R.score += R.stad * .9 - R.natur * .5 - R.soft * .7;
   return R;
 }
 const ll = i => [+(G.X[i] / KX).toFixed(6), +(G.Y[i] / KY).toFixed(6)];
-const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, quiet: R.quiet, fresh: R.fresh, wp: R.wp.slice(1, -1).map(ll) });
+const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, quiet: R.quiet, natur: R.natur, stad: R.stad, skog: R.skog, wp: R.wp.slice(1, -1).map(ll) });
 let last = null, job = 0;
 onmessage = async ({ data: o }) => {
   try {
@@ -104,15 +112,22 @@ onmessage = async ({ data: o }) => {
         const s = ok ? ns[0] : snap(q.line[0][0] * KX, q.line[0][1] * KY); if (!ok) return null;
         return judge({ es, ns, wp: [s, ...wps, s], len: es.reduce((a, e) => a + G.L[e], 0), off: 0 }, o);
       });
-      postMessage({ t: 'restored', job: o.job, ok: routes.map(Boolean) }); return;
+      postMessage({ t: 'restored', job: o.job, routes: routes.map(R => R && send(R)) }); return;
     }
     if (o.t === 'flip') { const R = routes[o.r]; if (R) { R.es.reverse(); R.ns.reverse(); R.wp.reverse() } return }
     if (o.t === 'edit') { const R = routes[o.r]; if (!R) return; const wp = R.wp.slice(), n = snap(o.lon * KX, o.lat * KY); if (n < 0) return; wp[o.i + 1] = n; const N = through(wp); if (!N) return; N.off = 0; routes[o.r] = judge(N, last); postMessage({ t: 'edit', job: o.job, r: o.r, route: send(routes[o.r]) }); return }
     const me = ++job; last = o; await load(o.lon, o.lat, o.km); if (me !== job) return; costs(o);
     const s = snap(o.lon * KX, o.lat * KY), all = []; if (s < 0) throw 'Hittar ingen väg här';
-    for (let i = 0; i < 42; i++) { if (i >= 14 && all.some(R => R.off < .1)) break; const R = loop(s, o.km, i * Math.PI / 7 + (i >= 14) * .22, i < 14 ? (i % 2) * .05 : i < 28 ? .12 : -.1); if (R && R.off < .6) all.push(judge(R, o)); await new Promise(r => setTimeout(r)); if (me !== job) return }
-    let good = all.filter(R => R.off < .04); if (good.length < 3) good = all.filter(R => R.off < .1); if (good.length) all.splice(0, all.length, ...good); all.sort(good.length ? (a, b) => a.score - b.score : (a, b) => a.off - b.off); const pick = [];
-    for (const lim of [.5, .7]) for (const R of all) { if (pick.length === 3) break; if (pick.includes(R)) continue; if (pick.every(P => { let c = 0; for (const e of R.seen) if (P.seen.has(e)) c += G.L[e]; return c / R.len < lim })) pick.push(R) }
+    // Olika sorters rundor: runda, utdragna, extra grus och extra natur
+    const plan = []; for (let i = 0; i < 14; i++) plan.push([null, i / 14, (i % 2) * .05, 1]); for (let i = 0; i < 9; i++) plan.push([null, (i + .3) / 9, 0, 1.4]);
+    if (o.feel !== 'upplyst') { for (let i = 0; i < 9; i++) plan.push(['grus', (i + .5) / 9, .02, i % 2 ? 1.35 : 1]); for (let i = 0; i < 9; i++) plan.push(['natur', (i + .7) / 9, .02, i % 2 ? 1 : 1.35]) }
+    const run = async list => { let now; for (const [x, a, ph, lang] of list) { if (x !== now) { costs(o, x); now = x } const R = loop(s, o.km, a * 2 * Math.PI, ph, lang); if (R && R.off < .6) all.push(judge(R, o)); await new Promise(r => setTimeout(r)); if (me !== job) return false } return true };
+    costs(o); if (!await run(plan)) return;
+    if (!all.some(R => R.off < .1) && !await run(Array.from({ length: 28 }, (_, i) => [null, (i + .5) / 14, i < 14 ? .12 : -.1, 1]))) return;
+    costs(o);
+    let good = all.filter(R => R.off < .04); if (good.length < 8) good = all.filter(R => R.off < .1); if (!good.length) { good = all.sort((a, b) => a.off - b.off).slice(0, 4); good.forEach(R => R.score = R.off) }
+    const pick = [], same = (R, P) => { let c = 0; for (const e of R.seen) if (P.seen.has(e)) c += G.L[e]; return c / Math.min(R.len, P.len) };
+    for (const lim of [.45, .65]) while (pick.length < 6) { let b = null, bv = 1e9; for (const R of good) { if (pick.includes(R)) continue; const ov = pick.length ? Math.max(...pick.map(P => same(R, P))) : 0; if (ov >= lim) continue; const v = R.score + ov * 1.5; if (v < bv) { bv = v; b = R } } if (!b) break; pick.push(b) }
     if (!pick.length) throw 'Hittar ingen runda härifrån'; routes = pick; postMessage({ t: 'routes', job: o.job, routes: pick.map(send) });
   } catch (e) { postMessage({ t: 'fel', job: o.job, text: typeof e === 'string' ? e : 'Något gick fel, försök igen', detail: '' + (e && e.stack || e) }) }
 };
