@@ -110,7 +110,9 @@ function judge(R, o) {
   return R;
 }
 const ll = i => [+(G.X[i] / KX).toFixed(6), +(G.Y[i] / KY).toFixed(6)];
-const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, delar: R.delar, varv: R.varv, slinga: R.slinga, quiet: R.quiet, natur: R.natur, stad: R.stad, skog: R.skog, led: R.led, fresh: R.fresh, wp: R.wp.slice(1, -1).map(ll) });
+// Underlaget i ordning längs rundan: [km, 1 för grus och stig]
+const ytor = es => { const o = []; for (const e of es) { const m = G.F[e] & SOFT ? 1 : 0, l = G.L[e] / 1000, p = o[o.length - 1]; if (p && p[1] === m) p[0] += l; else o.push([l, m]) } return o.map(([l, m]) => [+l.toFixed(3), m]) };
+const send = R => ({ ytor: ytor(R.es), line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, delar: R.delar, varv: R.varv, slinga: R.slinga, quiet: R.quiet, natur: R.natur, stad: R.stad, skog: R.skog, led: R.led, fresh: R.fresh, wp: R.wp.slice(1, -1).map(ll) });
 // ---- Bort till en slinga, runt den, och tillbaka
 let slingor = [], varvC = new Map();
 const D2 = (a, b) => { const k = 111.585 * Math.cos(a[1] * Math.PI / 180); return Math.hypot((a[0] - b[0]) * k, (a[1] - b[1]) * 111.335) };
