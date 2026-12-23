@@ -14,12 +14,12 @@ html,body{margin:0;height:100%;background:#f8f6f0;color:var(--ink);font:17px/1.4
 body{position:fixed;inset:0}
 #map{position:absolute;inset:0;background:#f8f6f0}
 button,a.b{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center;white-space:nowrap}
-button:focus-visible,a.b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.on{color:var(--acc)!important}.g{color:var(--dim)}
+button:focus-visible,a.b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.on{color:var(--ink)!important}.g{color:var(--dim)}
 button{transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color .25s}button:active{transform:scale(.93);transition-duration:.08s}#grip:active{transform:none}
 .i{width:44px;height:44px;justify-content:center;flex:none}
 .glass,#sheet{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 36px rgba(40,34,20,.16)}
 #tools{position:absolute;right:14px;bottom:calc(var(--v,120px) + 14px);border-radius:28px;z-index:4;display:grid;padding:4px}
-#tools button{justify-content:center;width:48px;height:48px;min-height:0;border-radius:24px}#tools .on{background:var(--acc);color:#fff!important}
+#tools button{justify-content:center;width:48px;height:48px;min-height:0;border-radius:24px}#tools .on{background:var(--ink);color:#fff!important}
 #leder i{width:14px;height:14px;border-radius:50%;flex:none;margin-right:12px}#leder .r>button:first-child{min-height:44px}
 #near{position:absolute;left:14px;bottom:calc(var(--v,120px) + 14px);border-radius:28px;padding:0 20px;min-height:56px;z-index:4;color:var(--ink);font-weight:600}.snapv #near{transition:bottom .42s cubic-bezier(.22,1,.36,1)}
 #sheet{position:absolute;left:8px;right:8px;top:0;height:90%;border-radius:32px;z-index:6;transform:translateY(100vh);display:flex;flex-direction:column;touch-action:none}
@@ -29,10 +29,9 @@ button{transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color
 #peek .t{min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:14px}#info{grid-column:1/-1}
 #hp{width:84px;line-height:1.1;text-align:right;padding-bottom:4px;white-space:nowrap}#hp svg{display:block;width:84px;height:22px;overflow:visible;margin-bottom:3px}body:not(.running) #hp{display:none}
 .yta{fill:rgba(20,20,19,.1)}.kant{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.gjord{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.profil{display:block;width:100%;height:84px;margin:10px 0 6px;overflow:visible}.fr{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:46px;position:relative}.fr+.fr{border-top:.5px solid rgba(20,20,19,.1)}.fr b{font-weight:500;font-variant-numeric:tabular-nums}.fr i{position:absolute;left:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}#peek .t>span{display:block;line-height:1.35}#info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profil{display:block;width:100%;height:84px;margin:10px 0 6px;overflow:visible}.fr{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:46px;position:relative}.fr+.fr{border-top:.5px solid rgba(20,20,19,.1)}.fr b{font-weight:500;font-variant-numeric:tabular-nums}.fr i{position:absolute;left:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}#peek .t>span{display:block;line-height:1.35}#info{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #len{font-weight:600}#len b{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.012em;font-variant-numeric:proportional-nums;font-kerning:normal;margin-right:5px}#len b s{text-decoration:none;margin:0 -.01em}#len.tal{font-weight:500;color:var(--dim);margin-bottom:2px;white-space:nowrap}#len.tal b{color:var(--ink);margin-left:-1.5px}
-#next{color:var(--dim)}.half #next,.full #next{display:none}
-#go,#stop{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff}#go svg,.i svg,#tools svg{display:block;flex:none}#stop{background:var(--ink);}#stop::after{content:"";width:17px;height:17px;background:#fff;border-radius:4px}
+#go,#stop{width:64px;height:64px;border-radius:50%;background:var(--ink);color:#fff}#go svg,.i svg,#tools svg{display:block;flex:none}#stop{background:var(--ink);}#stop::after{content:"";width:17px;height:17px;background:#fff;border-radius:4px}
 #body{transition:opacity .25s;flex:1;min-height:0;overflow:hidden;padding:0 22px calc(env(safe-area-inset-bottom) + 24px)}.full #body{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 #cards{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;margin:0 -22px;padding:2px 22px 12px;scrollbar-width:none;overscroll-behavior-x:contain}#cards::-webkit-scrollbar{display:none}
 #cards button{flex:none;min-width:136px;max-width:176px;display:block;background:var(--fill);border-radius:22px;padding:14px 14px 12px;transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color .25s}#cards svg{display:block;width:100%;height:62px;margin-bottom:10px;overflow:visible}#cards span{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
@@ -51,7 +50,7 @@ h2{font-size:17px;font-weight:600;margin:30px 0 4px}#body p{margin:8px 0;color:v
 .running .st{pointer-events:none}
 #map canvas{-webkit-touch-callout:none}.tag{width:44px;height:44px;border-radius:50%;background:var(--acc);border:12px solid #fff;box-shadow:0 6px 22px rgba(40,34,20,.45);pointer-events:none}
 #tips{position:absolute;left:14px;bottom:calc(var(--v,120px) + 14px);max-width:250px;border-radius:24px;padding:14px 20px;z-index:4;animation:in .4s}
-#hall{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+body.running #tips{display:none}#hall{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
 .editing .km,.langt .km{display:none}.langt .st{font-size:0;padding:0;border:0;background:none;box-shadow:none}
 .me{width:22px;height:22px;border-radius:50%;background:#1677ff;border:3.5px solid #fff;box-shadow:0 1px 8px rgba(0,40,120,.45);pointer-events:none}
 #tools #komp.on{background:var(--ink)}
@@ -67,24 +66,24 @@ h2{font-size:17px;font-weight:600;margin:30px 0 4px}#body p{margin:8px 0;color:v
 <button id="near" class="glass" hidden></button>
 <div id="sheet">
 <button id="grip" aria-label="Visa mer eller mindre"></button>
-<div id="peek"><div class="t" aria-live="polite"><span id="len">Hämtar din plats</span><div id="hp" hidden><svg viewBox="0 0 92 24" preserveAspectRatio="none" aria-hidden="true"></svg><span class="g"></span></div><span id="info" class="g"></span></div><button id="next" hidden></button><button id="stang" class="i" aria-label="Stäng leden" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="go" class="i" aria-label="Starta"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8.6 6.3v11.4L18.8 12z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button><button id="stop" class="i" aria-label="Avsluta" hidden></button></div>
+<div id="peek"><div class="t" aria-live="polite"><span id="len">Hämtar din plats</span><div id="hp" hidden><svg viewBox="0 0 92 24" preserveAspectRatio="none" aria-hidden="true"></svg><span class="g"></span></div><span id="info" class="g"></span></div><button id="stang" class="i" aria-label="Stäng leden" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="go" class="i" aria-label="Starta"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8.6 6.3v11.4L18.8 12z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button><button id="stop" class="i" aria-label="Avsluta" hidden></button></div>
 <div id="body">
 <div id="plan"><div id="cards"></div></div>
-<div id="ask" hidden><div class="r"><button id="ran">Jag sprang den</button></div><div class="r"><button id="quit">Avsluta utan att spara gatorna</button></div></div>
-<div id="rest"><div id="say"><span>I dag springer jag</span><span class="w"><span></span><select id="pass" aria-label="Pass"></select></span><span>på</span><span class="w"><span></span><select id="km" aria-label="Distans"></select></span><span class="w"><span></span><select id="feel" aria-label="Känsla"></select></span><span class="hist">och helst på</span><span class="w hist"><span></span><select id="streets" aria-label="Gator"></select></span></div><div class="hd"><h2>Den här rundan</h2><div class="acts"><button id="save" class="i" aria-label="Spara rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.9c0-1 .8-1.9 1.9-1.9h6.6c1.1 0 1.9.9 1.9 1.9V20.5L12 16.7l-5.2 3.8z"/></svg></button><button id="gpx" class="i" aria-label="Dela eller exportera rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.3V3.2M8.4 6.6L12 3l3.6 3.6M8.6 9.8H7.3A2.3 2.3 0 0 0 5 12.1v6.6A2.3 2.3 0 0 0 7.3 21h9.4a2.3 2.3 0 0 0 2.3-2.3v-6.6a2.3 2.3 0 0 0-2.3-2.3h-1.3"/></svg></button></div></div><div id="fakta"></div><h2>Slingor och leder nära</h2><div id="leder"></div><h2>Sparade rundor</h2><div id="list"></div><div class="r"><button id="here">Ny runda där jag är nu</button></div><h2>Kartan</h2><div id="keys"></div><div class="r" style="margin-top:22px"><a id="gm" class="b" target="_blank" rel="noopener noreferrer">Öppna rundan i Google Maps</a></div></div>
+<div id="ask" hidden><div class="r"><button id="fort">Fortsätt</button></div><div class="r"><button id="ran"></button></div><div class="r"><button id="quit">Avsluta utan att spara</button></div></div>
+<div id="rest"><div id="say"><span>I dag springer jag</span><span class="w"><span></span><select id="pass" aria-label="Pass"></select></span><span>på</span><span class="w"><span></span><select id="km" aria-label="Distans"></select></span><span class="w"><span></span><select id="feel" aria-label="Känsla"></select></span><span class="hist">och helst på</span><span class="w hist"><span></span><select id="streets" aria-label="Gator"></select></span></div><div class="hd"><h2>Den här rundan</h2><div class="acts"><button id="save" class="i" aria-label="Spara rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.9c0-1 .8-1.9 1.9-1.9h6.6c1.1 0 1.9.9 1.9 1.9V20.5L12 16.7l-5.2 3.8z"/></svg></button><button id="gpx" class="i" aria-label="Dela eller exportera rundan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.3V3.2M8.4 6.6L12 3l3.6 3.6M8.6 9.8H7.3A2.3 2.3 0 0 0 5 12.1v6.6A2.3 2.3 0 0 0 7.3 21h9.4a2.3 2.3 0 0 0 2.3-2.3v-6.6a2.3 2.3 0 0 0-2.3-2.3h-1.3"/></svg></button></div></div><div id="fakta"></div><h2>Slingor och leder nära</h2><div id="leder"></div><h2 class="lg">Sprungna rundor</h2><div id="logg" class="lg"></div><h2>Sparade rundor</h2><div id="list"></div><div class="r"><button id="here">Ny runda där jag är nu</button></div><h2>Kartan</h2><div id="keys"></div><div class="r" style="margin-top:22px"><a id="gm" class="b" target="_blank" rel="noopener noreferrer">Öppna rundan i Google Maps</a></div></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=18"></script>
+<script src="style.js?v=19"></script>
 <script>
 {
-const V='18',$=i=>document.getElementById(i),B=document.body.classList;
+const V='19',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
 const W={pass:[['lugnt','ett lugnt pass'],['intervaller','intervaller'],['snabbt','ett snabbt pass']],km:[5,8,10,12,15,18,20].map(k=>[k,k+' km']),feel:[['land','på landsbygden'],['skog','i skogen'],['grus','på grus'],['vatten','längs vattnet'],['tyst','där det är tyst'],['upplyst','där det är upplyst'],['led','längs leder']],streets:[['nya','nya gator'],['kan','gator jag kan']]};
 const word=(k,v)=>(W[k].find(x=>x[0]==v)||W[k][0])[1],num=k=>k.toFixed(1).replace('.',',')+' km';
-let sel={pass:'lugnt',km:10,feel:'land',streets:'nya'},keys=[],saved=[];
+let sel={pass:'lugnt',km:10,feel:'land',streets:'nya'},keys=[],saved=[],logg=[];
 let start=null,manual=false,me=null,routes=[],cur=0,editing=false,running=0,job=0,marks=[],eds=[],ready=false,busy=false,touched=0,lock=null,guess=false,fixAt=0,denied=false,fresh=true,angra=0;
 // Panelen: 0 = bara en rad, 1 = halva, 2 = hela. Dra, eller tryck på handtaget.
 const S=$('sheet');let step=1,vis=0;
@@ -100,7 +99,7 @@ const to=(n,refit)=>{step=n;B.toggle('full',n===2);B.toggle('half',n===1);if(n<2
  $('grip').onclick=()=>to(step===2?0:step+1,true);addEventListener('resize',()=>{map.resize();to(step)})}
 const showSel=()=>{for(const k in W){$(k).value=sel[k];$(k).previousElementSibling.textContent=word(k,sel[k])}};
 for(const k in W){const s=$(k);for(const [v,t] of W[k])s.add(new Option(t,v));s.onchange=()=>{sel={...sel,[k]:k==='km'?+s.value:s.value};showSel();if(me&&!manual)start=me;ask()}}
-const keep=()=>kv.set('state',{v:V,sel,start,manual,routes,cur,running,at:Date.now()});
+const keep=()=>kv.set('state',{v:V,stoppad,sel,start,manual,routes,cur,running,at:Date.now()});
 const worker=new Worker('worker.js?v='+V);
 const map=new maplibregl.Map({container:'map',style:KARTA,center:[16.3665,56.664],zoom:12.5,attributionControl:false,dragRotate:true,pitchWithRotate:false,maxPitch:0});
 map.addControl(new maplibregl.AttributionControl({compact:true}),'top-left');window._map=map;
@@ -137,7 +136,7 @@ const skelett=()=>{const C=$('cards');C.hidden=false;C.innerHTML='<button class=
 const pct=v=>Math.round(v*100)+' % ';
 // Första sökningen väntar in listan med slingor, högst sex sekunder
 let vantar=true,vill=false;const slingorKlara=()=>{if(!vantar)return;vantar=false;if(vill)ask()};setTimeout(slingorKlara,6000);
-function ask(){if(!start)return;busy=true;if(vantar){vill=true;say('Letar rundor');return}skelett();setEdit(false);say('Letar rundor');$('next').hidden=true;startM.setLngLat(start).addTo(map);worker.postMessage({t:'find',job:++job,lon:start[0],lat:start[1],...sel,run:keys})}
+function ask(){if(!start)return;busy=true;if(vantar){vill=true;say('Letar rundor');return}skelett();setEdit(false);say('Letar rundor');startM.setLngLat(start).addTo(map);worker.postMessage({t:'find',job:++job,lon:start[0],lat:start[1],...sel,run:keys})}
 function restore(){busy=true;worker.postMessage({t:'restore',job:++job,lon:routes[0].line[0][0],lat:routes[0].line[0][1],...sel,km:Math.max(sel.km,...routes.map(r=>r.km)),run:keys,routes:routes.map(r=>({line:r.line,wp:r.wp}))})}
 function dist(a,b){const k=Math.cos(a[1]*Math.PI/180);return Math.hypot((a[0]-b[0])*111.585*k,(a[1]-b[1])*111.335)}
 // Google Maps tar högst nio punkter mellan start och mål, så rundan delas i tio lika långa bitar
@@ -157,7 +156,6 @@ function draw(f){
  let d=0,n=1;for(let i=1;i<R.line.length;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(d+l>=n&&n<R.km-.3){const f=(n-d)/l;const E=el('km');{const s=el('kmi',n);E.className='';E.append(s);s.className='km';s.style.animationDelay=f&&!running?(120+650*n/R.km|0)+'ms':'0s'}marks.push(new maplibregl.Marker({element:E}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map));n++}d+=l}
  startM.setLngLat(R.line[0]).addTo(map);startM.getElement().style.zIndex=2;krock();
   if(running)framme();else say(num(R.km),running&&ledNu>=0?'På '+ledText(leder[ledNu]):info(R));cards();hall();hojder(R);visaHojd();if(step===1)put(stops()[1],true);
- $('next').hidden=routes.length<2||!!running;$('next').textContent=`${cur+1} av ${routes.length}`;$('next').setAttribute('aria-label',`Visa nästa förslag, nu ${cur+1} av ${routes.length}`);
  const s=isSaved(R)>=0;$('save').className=s?'i on':'i';$('save').setAttribute('aria-label',s?'Ta bort från sparade':'Spara rundan');$('save').querySelector('path').setAttribute('fill',s?'currentColor':'none');
  near();if(f)fit(R)}
 const info=R=>{if(R.delar)return utanKm(R.slinga)+(R.varv>1?`, ${R.varv} varv på ${ett(R.delar[1])} km`:`, ${ett(R.delar[1])} km slinga`);const a={vatten:pct(R.water)+'vatten',tyst:pct(R.quiet)+'lugnt',upplyst:pct(R.lit)+'upplyst',land:pct(R.natur||0)+'natur',skog:pct(R.skog||0)+'skog',led:pct(R.led||0)+'led'}[sel.feel];return a||pct(R.soft)+'grus'};
@@ -175,7 +173,6 @@ worker.onmessage=({data:m})=>{if(m.job!==job)return;
  if(m.t==='restored'){busy=false;m.routes.forEach((r,i)=>{if(r&&routes[i])Object.assign(routes[i],{...r,line:routes[i].line,wp:routes[i].wp,delar:routes[i].delar,varv:routes[i].varv,slinga:routes[i].slinga,h:routes[i].h})});draw();keep();arrive();return}
  if(m.t==='routes'){busy=false;routes=m.routes;cur=0;draw(true);keep()}
  if(m.t==='edit'){routes[m.r]=m.route;if(m.r===cur){angra=m.left;busy=false;sistRitad=m.route.line;draw()}keep()}};
-$('next').onclick=()=>{if(busy||!routes.length)return;setEdit(false);cur=(cur+1)%routes.length;draw(true);keep()};
 $('flip').onclick=()=>{const R=routes[cur];if(busy||!R)return;const i=isSaved(R);R.line.reverse();R.wp.reverse();if(R.delar)R.delar.reverse();if(R.h)R.h={...R.h,p:R.h.p.slice().reverse()};if(i>=0&&saved[i].route!==R){saved[i].route=JSON.parse(JSON.stringify(R));kv.set('saved',saved)}worker.postMessage({t:'flip',r:cur});draw();keep()};
 $('loc').onclick=()=>{touched=0;locate();if(me)map.easeTo({center:me,zoom:Math.max(map.getZoom(),15),offset:[0,-vis/2],duration:600});};
 // Leder och slingor
@@ -208,7 +205,8 @@ let ledNu=-1;
 function paLed(){let b=-1,bd=.035;if(me&&running)leder.forEach((l,i)=>{if(l.t==='mtb')return;const d=narmast(l,me)[0];if(d<bd){bd=d;b=i}});if(b===ledNu)return;const f=ledNu;ledNu=b;if(b>=0){if(ready)map.setFilter('ledV',['==',['get','i'],b]);vald=b;framme()}else if(routes[cur]){if(running)framme();if(vald===f)valj(-1)}}
 // Sparade rundor
 $('save').onclick=async()=>{const R=routes[cur];if(!R)return;const i=isSaved(R);if(i>=0)saved.splice(i,1);else saved.unshift({at:Date.now(),sel:{...sel},route:JSON.parse(JSON.stringify(R))});const ok=await kv.set('saved',saved);draw();if(!ok)say('Kunde inte spara på telefonen')};
-function list(){const L=$('list');L.textContent='';if(!saved.length){const p=document.createElement('p');p.textContent='Tryck på bokmärket så hamnar rundan här.';L.append(p);return}
+function lista(){const L=$('logg');L.textContent='';for(const e of document.querySelectorAll('.lg'))e.hidden=!logg.length;for(const s of logg){const r=el('r'),o=document.createElement('span'),x=document.createElement('button');o.textContent=`${num(s.km)}, ${klocka(s.s)}, ${new Date(s.at).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})}`;x.textContent='Ta bort';x.className='g';x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';x.className='on';setTimeout(()=>{x.textContent='Ta bort';x.className='g'},3000);return}logg.splice(logg.indexOf(s),1);kv.set('logg',logg);lista()};r.append(o,x);L.append(r)}}
+function list(){lista();const L=$('list');L.textContent='';if(!saved.length){const p=document.createElement('p');p.textContent='Tryck på bokmärket så hamnar rundan här.';L.append(p);return}
  for(const s of saved){const r=el('r'),o=document.createElement('button'),x=document.createElement('button');o.textContent=`${num(s.route.km)} ${word('feel',s.sel.feel)}, ${new Date(s.at).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})}`;x.textContent='Ta bort';x.className='g';
   o.onclick=()=>{sel={...s.sel};showSel();routes=[JSON.parse(JSON.stringify(s.route))];cur=0;start=routes[0].line[0];manual=true;setEdit(false);to(1);draw(true);keep();restore()};
   x.onclick=()=>{if(x.textContent==='Ta bort'){x.textContent='Säkert?';x.className='on';setTimeout(()=>{x.textContent='Ta bort';x.className='g'},3000);return}saved.splice(saved.indexOf(s),1);kv.set('saved',saved);list();draw()};r.append(o,x);L.append(r)}}
@@ -222,10 +220,16 @@ $('gpx').onclick=async()=>{const R=routes[cur];if(!R)return;const f=new File([gp
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 // Springa: bara kartan. Den följer dig, och väntar åtta sekunder om du själv flyttar den.
 // Hur långt du kommit längs rundan. Söker bara framåt, så varv och vägen hem räknas rätt.
-let gjort=0;
-function framme(){const R=routes[cur];if(!R||!running)return;if(me){const c=langs(R),k=111.585*Math.cos(me[1]*Math.PI/180);let b=.045,x=-1;for(let i=1;i<c.length;i++){if(c[i]<gjort-.05)continue;if(c[i-1]>gjort+(gjort?.8:.4))break;const a=R.line[i-1],z=R.line[i],ax=(a[0]-me[0])*k,ay=(a[1]-me[1])*111.335,bx=(z[0]-me[0])*k,by=(z[1]-me[1])*111.335,L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,-(ax*(bx-ax)+ay*(by-ay))/L)):0,d=Math.hypot(ax+t*(bx-ax),ay+t*(by-ay));if(d<b-.004){b=d;x=c[i-1]+(c[i]-c[i-1])*t}}if(x>gjort){gjort=x;kv.set('gjort',gjort)}
+// Har telefonen varit låst letar den runt där du borde vara nu, så sträckan kommer ikapp.
+let gjort=0,fixT=0,stoppad=0;
+const klocka=x=>{x=Math.max(0,Math.round(x));const h=x/3600|0,m=(x%3600)/60|0,q=String(x%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q},tempo=(x,k)=>klocka(x/k)+' per km';
+const sek=()=>((stoppad||Date.now())-running)/1000,tidrad=()=>klocka(sek())+(gjort>.2?', '+tempo(sek(),gjort):'');
+function framme(){const R=routes[cur];if(!R||!running)return;if(me&&!stoppad){const nu=Date.now(),gap=fixT?(nu-fixT)/1000:0,lucka=gap>20,v=gjort>.3?Math.min(.006,gjort/Math.max(60,(fixT-running)/1000)):.003,mal=gjort+v*gap,max=gjort+(lucka?.8+gap*.006:gjort?.8:.4);fixT=nu;
+  const c=langs(R),k=111.585*Math.cos(me[1]*Math.PI/180);let b=lucka?1e9:.045,x=-1;for(let i=1;i<c.length;i++){if(c[i]<gjort-.05)continue;if(c[i-1]>max)break;const a=R.line[i-1],z=R.line[i],ax=(a[0]-me[0])*k,ay=(a[1]-me[1])*111.335,bx=(z[0]-me[0])*k,by=(z[1]-me[1])*111.335,L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,-(ax*(bx-ax)+ay*(by-ay))/L)):0,d=Math.hypot(ax+t*(bx-ax),ay+t*(by-ay)),p=c[i-1]+(c[i]-c[i-1])*t;
+   if(lucka){if(d<.03&&Math.abs(p-mal)<b){b=Math.abs(p-mal);x=p}}else if(d<b-.004){b=d;x=p}}if(x>gjort){gjort=x;kv.set('gjort',gjort);kv.set('fixT',nu)}
   if(ready&&gjort>.02){const j=c.findIndex(v=>v>=gjort),l=R.line.slice(0,j<0?c.length:j);if(l.length>1)map.getSource('rtg').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:l}})}}
- say(gjort.toFixed(1).replace('.',',')+' av '+num(R.km),ledNu>=0?'På '+ledText(leder[ledNu]):info(R));if(R.h)visaHojd()}
+ say(gjort.toFixed(1).replace('.',',')+' av '+num(R.km),tidrad());if(R.h)visaHojd()}
+setInterval(()=>{if(running&&!document.hidden)$('info').textContent=tidrad()},1000);
 // Håll fingret på rundan och dra. Biten närmast fingret följer med, och räknas om när du släpper.
 {const box=map.getCanvasContainer();let g=null;
 const punkt=e=>{const t=e.touches?e.touches[0]||e.changedTouches[0]:e,b=box.getBoundingClientRect();return[t.clientX-b.left,t.clientY-b.top]};
@@ -290,10 +294,12 @@ document.addEventListener('visibilitychange',awake);
 function follow(first){const R=routes[cur];if(kompass&&!first)return;if(!running||!R||editing||Date.now()-touched<8000&&!first)return;if(me&&(!first||R.line.some(p=>dist(p,me)<1.5)))map.easeTo({center:me,offset:[0,-vis/2],...(first&&{zoom:15.6}),duration:first?700:900});else if(first)fit(R)}
 for(const e of ['dragstart','zoomstart','rotatestart'])map.on(e,x=>{if(x.originalEvent)touched=Date.now()});
 function mode(t){running=t;B.toggle('running',!!t);$('ask').hidden=!t;$('plan').hidden=$('rest').hidden=!!t;$('go').hidden=!!t;$('stop').hidden=!t;$('flip').hidden=!!t}
-function setRun(t){gjort=0;kv.set('gjort',0);if(ready)map.getSource('rtg').setData(empty);mode(t);setEdit(false);keep();touched=0;to(t?0:1);draw(!t);paLed();if(t){awake();follow(true)}else{lock&&lock.release().catch(()=>{});lock=null;stallKompass(false)}}
+function setRun(t){gjort=0;fixT=stoppad=0;document.querySelector('#peek .t').setAttribute('aria-live',t?'off':'polite');kv.set('gjort',0);if(ready)map.getSource('rtg').setData(empty);mode(t);setEdit(false);keep();touched=0;to(t?0:1);draw(!t);paLed();if(t){awake();follow(true)}else{lock&&lock.release().catch(()=>{});lock=null;stallKompass(false)}}
 $('go').onclick=()=>{if(routes.length)setRun(Date.now())};
-$('stop').onclick=()=>to(step?0:1);$('quit').onclick=()=>setRun(0);
-$('ran').onclick=()=>{const f=p=>Math.round(p[0]*1e5)+','+Math.round(p[1]*1e5),L=routes[cur].line,s=new Set(keys);for(let i=1;i<L.length;i++){const a=f(L[i-1]),b=f(L[i]);s.add(a<b?a+' '+b:b+' '+a)}keys=[...s];kv.set('keys',keys);gamla();setRun(0);say('Gatorna är sparade');setTimeout(()=>{if(!busy)draw()},2500)};
+// Stopp pausar klockan. Fortsätt, spara eller släng.
+const matt=()=>gjort>.3,pausa=t=>{stoppad=t||Date.now();const R=routes[cur],k=!matt()||gjort>R.km-.3?R.km:gjort;$('ran').textContent=`Spara ${num(k)}, ${klocka(sek())}`;$('info').textContent=tidrad();keep();to(1)},vidare=()=>{if(stoppad){running+=Date.now()-stoppad;stoppad=0;fixT=Date.now();keep()}to(0)};
+$('stop').onclick=()=>stoppad?vidare():pausa(0);$('fort').onclick=vidare;$('quit').onclick=()=>setRun(0);
+$('ran').onclick=()=>{const R=routes[cur],hel=!matt()||gjort>R.km-.3,km=hel?R.km:gjort,x=sek(),c=langs(R),f=p=>Math.round(p[0]*1e5)+','+Math.round(p[1]*1e5),L=R.line,g=new Set(keys);for(let i=1;i<L.length&&(hel||c[i]<=gjort);i++){const a=f(L[i-1]),b=f(L[i]);g.add(a<b?a+' '+b:b+' '+a)}keys=[...g];kv.set('keys',keys);logg.unshift({at:Date.now(),km,s:Math.round(x)});kv.set('logg',logg);gamla();setRun(0);say(num(km),klocka(x)+', '+tempo(x,km));setTimeout(()=>{if(!busy&&!running)draw()},6000)};
 // Platsen. iPhone kan sluta skicka den när skärmen släckts eller appen legat i bakgrunden, så den startas om.
 const NEAR=.15;let watch=null;
 function place(p){const n=!me;me=[p.coords.longitude,p.coords.latitude];{const v=p.coords.heading,s=p.coords.speed;if(typeof v==='number'&&!Number.isNaN(v)&&s>1.8){kurs=kurs===null||Date.now()-kursTid>6000?v:(kurs+vinkel(kurs,v)*.5+360)%360;kursTid=Date.now();if(Date.now()-senast>5000){riktning=v;nal()}}}fixAt=Date.now();denied=false;meM.setLngLat(me).addTo(map);
@@ -306,7 +312,7 @@ const ett=k=>k.toFixed(1).replace('.',',').replace(/,0$/,'');
 function hall(){const R=routes[cur];if(!R)return;let a=0;for(let i=1;i<R.line.length;i++)a+=(R.line[i][0]-R.line[0][0])*(R.line[i-1][1]-R.line[0][1])-(R.line[i-1][0]-R.line[0][0])*(R.line[i][1]-R.line[0][1]);$('hall').style.transform=a>0?'none':'scaleX(-1)'}
 const ledKm=l=>l.km||(l.L??=l.g.reduce((s,g)=>{for(let i=1;i<g.length;i++)s+=dist(g[i-1],g[i]);return s},0));
 let visarLed=false;
-function ledPanel(){const l=vald>=0&&!running&&!editing?leder[vald]:null;$('stang').hidden=!l;$('go').hidden=!!l||!!running;B.toggle('led',!!l);if(l){const k=ledKm(l);visarLed=true;$('hp').hidden=true;$('next').hidden=true;say(k>20?Math.round(k)+' km':num(k),l.km?utanKm(ledText(l)):ledText(l)+', delen på kartan')}else if(visarLed){visarLed=false;if(!busy)draw()}}
+function ledPanel(){const l=vald>=0&&!running&&!editing?leder[vald]:null;$('stang').hidden=!l;$('go').hidden=!!l||!!running;B.toggle('led',!!l);if(l){const k=ledKm(l);visarLed=true;$('hp').hidden=true;say(k>20?Math.round(k)+' km':num(k),l.km?utanKm(ledText(l)):ledText(l)+', delen på kartan')}else if(visarLed){visarLed=false;if(!busy)draw()}}
 $('stang').onclick=()=>valj(-1);
 function near(){ledPanel();const b=$('near'),v=vald>=0&&!editing&&!running?leder[vald]:null,l=v&&v.rund&&v.t!=='mtb'?v:null,far=me&&start&&!running&&!editing&&dist(me,start)>NEAR;b.hidden=!(l||angra||far||denied&&!me);b.textContent=l?'Spring dit':angra?'Ångra':far?'Starta där jag är':'Tillåt din plats';if(v&&!l)b.hidden=true}
 function locate(){const g=navigator.geolocation;if(!g)return;if(watch!==null)g.clearWatch(watch);const o={enableHighAccuracy:true,maximumAge:0,timeout:20000},bad=e=>{denied=e.code===1;near()};watch=g.watchPosition(place,bad,o);g.getCurrentPosition(place,bad,{...o,maximumAge:5000})}
@@ -315,10 +321,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(D
 setInterval(()=>{if(!document.hidden&&!denied&&Date.now()-fixAt>(running?12000:30000))locate()},6000);
 const from=p=>{start=p;map.jumpTo({center:p});ask();near()};
 (async()=>{
- to(1);const st=await kv.get('state');saved=await kv.get('saved')||[];keys=await kv.get('keys');
+ to(1);const st=await kv.get('state');saved=await kv.get('saved')||[];logg=await kv.get('logg')||[];keys=await kv.get('keys');
  if(!keys){try{keys=JSON.parse(localStorage.getItem('run.keys'))||[];sel=Object.assign(sel,JSON.parse(localStorage.getItem('run.sel')))}catch{keys=keys||[]}if(keys.length)kv.set('keys',keys)}
  if(st&&st.sel)sel=Object.assign(sel,st.sel);showSel();
- keys=keys||[];gamla();if(st&&st.routes&&st.routes.length){routes=st.routes;cur=Math.min(st.cur||0,routes.length-1);start=st.start;manual=st.manual;if(st.running&&Date.now()-st.running<6*36e5){mode(st.running);gjort=await kv.get('gjort')||0;awake()}to(running?0:1);draw(!running);if(running)follow(true);if(st.v!==V&&!running&&start)ask();else restore()}else draw();
+ keys=keys||[];gamla();if(st&&st.routes&&st.routes.length){routes=st.routes;cur=Math.min(st.cur||0,routes.length-1);start=st.start;manual=st.manual;if(st.running&&Date.now()-st.running<6*36e5){mode(st.running);gjort=await kv.get('gjort')||0;fixT=Math.max(running,await kv.get('fixT')||0);stoppad=st.stoppad||0;awake()}if(stoppad)pausa(stoppad);to(running&&!stoppad?0:1);draw(!running);if(running)follow(true);if(st.v!==V&&!running&&start)ask();else restore()}else draw();
  if(!running)fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(+v>+V&&!running&&!new URLSearchParams(location.search).get('v')?.startsWith(v+'.'))location.replace('?v='+v+'.'+Date.now())}).catch(()=>{});
  locate();setTimeout(()=>{if(!start){guess=true;from([16.3665,56.664])}},12000);
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
