@@ -1,5 +1,5 @@
 {
-const V='47',$=i=>document.getElementById(i),B=document.body.classList;
+const V='48',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const las_=async k=>{const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},skriv_=async(k,v)=>{const d=await db;if(!d)return false;return new Promise(ok=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}catch{ok(false)}})};
@@ -42,17 +42,19 @@ const to=(n,refit)=>{if(running)n=Math.min(n,1);step=n;B.toggle('full',n===2);B.
  $('grip').onclick=()=>running?to(step?0:1):valjer?nyRunda(false):to(step===2?0:step+1,true);const matom=()=>{if(hojden()){map.resize();to(step);if(routes[cur]&&!running&&step<2)fit(routes[cur])}};addEventListener('resize',()=>{hojden();map.resize();to(step)});for(const t of [0,60,250,700,1500,3000])setTimeout(matom,t);for(const n of ['pageshow','focus','orientationchange'])addEventListener(n,()=>{matom();setTimeout(matom,400)});document.addEventListener('visibilitychange',()=>setTimeout(matom,200))}
 // Dra i linjalen eller tryck på en ruta. Rundorna räknas om direkt.
 const KMIN=3,KMAX=20,STEG=24;let sokT=0,drarL=false;
+// Strecket tonas bort bara när det ligger under nålen
+const under=()=>{const x=$('linjal').scrollLeft,n=Math.round(x/STEG),K=$('skala').children;for(let i=0;i<K.length;i++)K[i].classList.toggle('und',i===n&&Math.abs(x-n*STEG)<5)};
 const showSel=()=>{for(const b of $('typer').children)b.setAttribute('aria-pressed',b.dataset.k===sel.feel);{const K=$('skala').children;for(let i=0;i<K.length;i++)K[i].classList.toggle('nu',i===sel.km-KMIN)}$('linjal').setAttribute('aria-valuenow',sel.km);$('linjal').setAttribute('aria-valuetext',sel.km+' km')},
  rulla=mjuk=>$('linjal').scrollTo({left:(sel.km-KMIN)*STEG,behavior:mjuk?'smooth':'auto'}),sok=ms=>{clearTimeout(sokT);sokT=setTimeout(()=>{if(me&&!manual)start=me;ask()},ms)};
 {const K=$('skala');for(let k=KMIN;k<=KMAX;k++){const t=document.createElement('i');t.className=k%5?'':'fem';if(k%5===0||k===KMIN)t.dataset.t=k;K.append(t)}
  for(const [k,n,p] of TYPER){const b=document.createElement('button');b.dataset.k=k;b.style.setProperty('--i',$('typer').children.length);b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg><span>${n}</span>`;b.onclick=()=>{if(sel.feel===k)return;sel={...sel,feel:k};showSel();sok(0)};$('typer').append(b)}
- const L=$('linjal');let sokt=0;L.addEventListener('scroll',()=>{if(!valjer)return;const k=Math.max(KMIN,Math.min(KMAX,Math.round(L.scrollLeft/STEG)+KMIN));if(k!==sel.km){sel={...sel,km:k};showSel();visaKm();sokt=1}if(sokt){clearTimeout(sokT);sokT=setTimeout(()=>{sokt=0;sok(0)},320)}},{passive:true});
+ const L=$('linjal');let sokt=0;L.addEventListener('scroll',()=>{under();if(!valjer)return;const k=Math.max(KMIN,Math.min(KMAX,Math.round(L.scrollLeft/STEG)+KMIN));if(k!==sel.km){sel={...sel,km:k};showSel();visaKm();sokt=1}if(sokt){clearTimeout(sokT);sokT=setTimeout(()=>{sokt=0;sok(0)},320)}},{passive:true});
  L.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();L.scrollBy({left:d*STEG})}}}
 const visaKm=()=>say(sel.km+' km','',true);
 // Tryck på sträckan för att välja längd och typ, bocken när du är klar
 let valjer=false;
 const textRuta=()=>{const g=document.createRange();g.selectNodeContents($('len'));return g.getBoundingClientRect()};
-function nyRunda(pa,steg=1){const f0=textRuta();valjer=pa;B.toggle('valjer',pa);$('ny').hidden=!pa;$('plan').hidden=$('rest').hidden=pa;near();if(pa){visaKm();showSel();rulla()}else if(busy)letar();else if(routes[cur])draw();to(steg);const f1=textRuta(),dx=f0.left+f0.width/2-f1.left-f1.width/2;if(f0.width&&f1.width&&Math.abs(dx)>2)rors($('len'),[{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:500})}
+function nyRunda(pa,steg=1){const f0=textRuta();valjer=pa;B.toggle('valjer',pa);$('ny').hidden=!pa;$('plan').hidden=$('rest').hidden=pa;near();if(pa){visaKm();showSel();rulla();under()}else if(busy)letar();else if(routes[cur])draw();to(steg);const f1=textRuta(),dx=f0.left+f0.width/2-f1.left-f1.width/2;if(f0.width&&f1.width&&Math.abs(dx)>2)rors($('len'),[{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:500})}
 document.querySelector('#peek .t').onclick=()=>{if(running||busy||valjer||editing||vald>=0||!routes.length||!$('len').className)return;legend(false);nyRunda(true)};
 $('klarv').onclick=()=>nyRunda(false);
 const keep=()=>kv.set('state',{v:V,stoppad,sel,start,manual,routes,cur,running,at:Date.now()});
