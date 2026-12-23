@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install osmium
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install osmium numpy pillow
       - run: curl -fL --retry 5 -o /tmp/s.pbf https://download.geofabrik.de/europe/sweden-latest.osm.pbf
       - run: |
           osmium extract -b 15.9,56.4,16.9,57.1 /tmp/s.pbf -o /tmp/kalmar.osm.pbf

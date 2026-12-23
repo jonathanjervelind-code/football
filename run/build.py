@@ -2,6 +2,8 @@
 python build.py ut_mapp fil1.osm.pbf [fil2 ...]"""
 import sys, json, math, os, re, collections
 import osmium
+import numpy as np
+from PIL import Image, ImageDraw
 OUT, FILES = sys.argv[1], sys.argv[2:]
 CLS = {k: i for i, k in enumerate("footway path cycleway pedestrian track bridleway living_street residential service unclassified road tertiary secondary primary steps".split())}
 SOFT = re.compile("gravel|ground|dirt|unpaved|compacted|earth|grass|sand|woodchips")
@@ -15,9 +17,29 @@ def line(cells, pts):
 def near(cells, lon, lat):
     y, x = cell(lon, lat)
     return any((y + i, x + j) in cells for i in (-1, 0, 1) for j in (-1, 0, 1))
+# Miljöer ritas på ett rutnät, ungefär 25 meter per ruta
+NAT = {"forest", "wood", "farmland", "meadow", "grassland", "heath", "scrub", "wetland", "orchard", "nature_reserve", "beach", "bare_rock"}
+SKOG = {"forest", "wood"}
+STAD = {"residential", "commercial", "retail", "industrial", "railway", "construction", "school", "university", "hospital"}
+SX, SY = .0004, .00022
+class Grid:
+    def __init__(s, x0, y0, x1, y1): s.x, s.y = x0, y0; s.w, s.h = int((x1 - x0) / SX) + 2, int((y1 - y0) / SY) + 2; s.a = np.zeros((s.h, s.w), np.uint8)
+    def draw(s, outer, inner, bit):
+        f = lambda r: [((x - s.x) / SX, (y - s.y) / SY) for x, y in r]
+        o = f(outer); xs, ys = [p[0] for p in o], [p[1] for p in o]
+        a, b, c, d = max(0, int(min(xs))), max(0, int(min(ys))), min(s.w, int(max(xs)) + 2), min(s.h, int(max(ys)) + 2)
+        if c <= a or d <= b or len(o) < 3: return
+        m = Image.new("1", (c - a, d - b)); g = ImageDraw.Draw(m); g.polygon([(x - a, y - b) for x, y in o], fill=1)
+        for r in inner:
+            r = f(r)
+            if len(r) > 2: g.polygon([(x - a, y - b) for x, y in r], fill=0)
+        s.a[b:d, a:c] |= np.asarray(m).astype(np.uint8) * bit
+    def at(s, lon, lat):
+        x, y = int((lon - s.x) / SX), int((lat - s.y) / SY)
+        return int(s.a[y, x]) if 0 <= x < s.w and 0 <= y < s.h else 0
 class H(osmium.SimpleHandler):
-    def __init__(s):
-        super().__init__(); s.water = set(); s.loud = set(); s.ways = []
+    def __init__(s, grid):
+        super().__init__(); s.g = grid; s.water = set(); s.loud = set(); s.ways = []
     def pts(s, nodes): return [(n.lon, n.lat) for n in nodes if n.location.valid()]
     def way(s, w):
         t = w.tags; h = t.get("highway", "").replace("_link", "")
@@ -34,14 +56,22 @@ class H(osmium.SimpleHandler):
         p = s.pts(w.nodes)
         if len(p) > 1: s.ways.append((CLS[h], f, p))
     def area(s, a):
+        t = a.tags; k = {t.get("landuse"), t.get("natural"), t.get("leisure"), t.get("amenity")}
+        bit = (1 if k & NAT else 0) | (2 if k & SKOG else 0) | (4 if k & STAD else 0)
+        if bit:
+            for r in a.outer_rings(): s.g.draw(s.pts(r), [s.pts(i) for i in a.inner_rings(r)], bit)
         if a.tags.get("natural") == "water":
             for r in a.outer_rings(): line(s.water, s.pts(r))
 tiles = collections.defaultdict(list)
 for f in FILES:
-    h = H(); h.apply_file(f, locations=True)
+    b = osmium.io.Reader(f).header().box()
+    h = H(Grid(b.bottom_left.lon, b.bottom_left.lat, b.top_right.lon, b.top_right.lat)); h.apply_file(f, locations=True)
+    def env(lon, lat):
+        v = h.g.at(lon, lat)
+        return (128 if v & 4 else 64 if v & 1 else 0) | (256 if v & 2 and not v & 4 else 0)
     for c, fl, p in h.ways:
-        # dela vägen där "vid vatten" eller "vid stor väg" ändras, och vid rutgränser
-        seg = [(tile(a), (16 if near(h.water, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) else 0) | (32 if near(h.loud, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) else 0)) for a, b in zip(p, p[1:])]
+        # dela vägen där "vid vatten" eller "vid stor väg" ändras, när miljön ändras, och vid rutgränser
+        seg = [(tile(a), (16 if near(h.water, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) else 0) | (32 if near(h.loud, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) else 0) | env((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) for a, b in zip(p, p[1:])]
         i = 0
         while i < len(seg):
             j = i
