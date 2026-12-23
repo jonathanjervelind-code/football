@@ -37,11 +37,39 @@ class Grid:
     def at(s, lon, lat):
         x, y = int((lon - s.x) / SX), int((lat - s.y) / SY)
         return int(s.a[y, x]) if 0 <= x < s.w and 0 <= y < s.h else 0
+# Leder: vandring, motionsspår och mtb
+LED = {"hiking": "vandring", "foot": "vandring", "walking": "vandring", "running": "motion", "fitness_trail": "motion", "mtb": "mtb"}
+class Rel(osmium.SimpleHandler):
+    def __init__(s): super().__init__(); s.rel = {}; s.of = collections.defaultdict(list)
+    def relation(s, r):
+        t = r.tags; k = LED.get(t.get("route", ""))
+        if t.get("type") != "route" or not k or t.get("state") == "proposed": return
+        n = t.get("name") or t.get("ref") or ""
+        # korta upplysta fotslingor är motionsspår även när de är märkta som gångled
+        if k == "vandring" and (re.search(r"motionss|elljus|\d\s?km\b|slinga|spår", n, re.I) or t.get("lit") == "yes") and t.get("network") in (None, "lwn"): k = "motion"
+        s.rel[r.id] = (n, k, t.get("network") in ("rwn", "nwn", "iwn"))
+        for m in r.members:
+            if m.type == "w" and m.role not in ("alternative", "approach", "connection", "excursion"): s.of[m.ref].append(r.id)
+def simp(p, tol=.00004):
+    if len(p) < 3: return p
+    keep = [False] * len(p); keep[0] = keep[-1] = True; st = [(0, len(p) - 1)]
+    while st:
+        a, b = st.pop(); (x0, y0), (x1, y1) = p[a], p[b]; dx, dy = (x1 - x0) * .55, y1 - y0; L = math.hypot(dx, dy); m = 0; k = 0
+        for i in range(a + 1, b):
+            ex, ey = (p[i][0] - x0) * .55, p[i][1] - y0; d = abs(dy * ex - dx * ey) / L if L > 1e-9 else math.hypot(ex, ey)
+            if d > m: m, k = d, i
+        if m > tol: keep[k] = True; st += [(a, k), (k, b)]
+    return [q for q, f in zip(p, keep) if f]
+def km(p): return sum(math.hypot((a[0] - b[0]) * 111.32 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 110.574) for a, b in zip(p, p[1:]))
 class H(osmium.SimpleHandler):
-    def __init__(s, grid):
-        super().__init__(); s.g = grid; s.water = set(); s.loud = set(); s.ways = []
+    def __init__(s, grid, rel):
+        super().__init__(); s.rel = rel; s.led = collections.defaultdict(list); s.g = grid; s.water = set(); s.loud = set(); s.ways = []
     def pts(s, nodes): return [(n.lon, n.lat) for n in nodes if n.location.valid()]
     def way(s, w):
+        if w.id in s.rel.of:
+            p = s.pts(w.nodes)
+            if len(p) > 1:
+                for i in s.rel.of[w.id]: s.led[i].append(p)
         t = w.tags; h = t.get("highway", "").replace("_link", "")
         if t.get("natural") in ("coastline", "water") or t.get("waterway") == "river": line(s.water, s.pts(w.nodes))
         if not h: return
@@ -52,7 +80,7 @@ class H(osmium.SimpleHandler):
         if t.get("footway") == "sidewalk" and t.get("access") == "private": return
         sf = t.get("surface", "")
         walk = any(t.get(k) in ("both", "left", "right", "yes") for k in ("sidewalk", "sidewalk:both", "sidewalk:left", "sidewalk:right"))
-        f = (1 if SOFT.search(sf) or (not sf and h in ("path", "track")) else 0) | (2 if t.get("lit") == "yes" else 0) | (4 if walk else 0) | (8 if t.get("footway") == "crossing" or t.get("cycleway") == "crossing" else 0)
+        f = (1 if SOFT.search(sf) or (not sf and h in ("path", "track")) else 0) | (2 if t.get("lit") == "yes" else 0) | (4 if walk else 0) | (8 if t.get("footway") == "crossing" or t.get("cycleway") == "crossing" else 0) | (512 if any(s.rel.rel[i][1] != "mtb" for i in s.rel.of.get(w.id, ())) else 0)
         p = s.pts(w.nodes)
         if len(p) > 1: s.ways.append((CLS[h], f, p))
     def area(s, a):
@@ -62,10 +90,15 @@ class H(osmium.SimpleHandler):
             for r in a.outer_rings(): s.g.draw(s.pts(r), [s.pts(i) for i in a.inner_rings(r)], bit)
         if a.tags.get("natural") == "water":
             for r in a.outer_rings(): line(s.water, s.pts(r))
-tiles = collections.defaultdict(list)
+tiles = collections.defaultdict(list); led = []
 for f in FILES:
     b = osmium.io.Reader(f).header().box()
-    h = H(Grid(b.bottom_left.lon, b.bottom_left.lat, b.top_right.lon, b.top_right.lat)); h.apply_file(f, locations=True)
+    rel = Rel(); rel.apply_file(f)
+    h = H(Grid(b.bottom_left.lon, b.bottom_left.lat, b.top_right.lon, b.top_right.lat), rel); h.apply_file(f, locations=True)
+    for i, parts in h.led.items():
+        n, k, lang = rel.rel[i]; L = sum(map(km, parts)); ends = collections.Counter(q for p in parts for q in (p[0], p[-1]))
+        if L < .4: continue
+        led.append({"n": n, "t": k, "km": None if lang else round(L, 1), "rund": sum(v % 2 for v in ends.values()) <= 2 and not lang, "g": [[[round(x, 5), round(y, 5)] for x, y in simp(p)] for p in parts]})
     def env(lon, lat):
         v = h.g.at(lon, lat)
         return (128 if v & 4 else 64 if v & 1 else 0) | (256 if v & 2 and not v & 4 else 0)
@@ -85,4 +118,6 @@ os.makedirs(OUT, exist_ok=True)
 for (y, x), rows in tiles.items():
     with open(f"{OUT}/{y}_{x}.json", "w") as o: json.dump(rows, o, separators=(",", ":"))
 json.dump(sorted(f"{y}_{x}" for y, x in tiles), open(f"{OUT}/index.json", "w"))
+led.sort(key=lambda l: l["n"]); json.dump(led, open(f"{OUT}/leder.json", "w"), separators=(",", ":"), ensure_ascii=False)
+print(len(led), "leder:", collections.Counter(l["t"] for l in led), [l["n"] for l in led][:60])
 print(len(tiles), "rutor", sum(map(len, tiles.values())), "vägar")
