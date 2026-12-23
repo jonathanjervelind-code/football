@@ -65,7 +65,7 @@ h2{font-size:17px;font-weight:600;margin:20px 0 4px}#body p{margin:8px 0;color:v
 <script src="style.js?v=11"></script>
 <script>
 {
-const V='11',$=i=>document.getElementById(i),B=document.body.classList;
+const V='12',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -105,7 +105,8 @@ map.on('style.load',()=>{
  map.addLayer({id:'rt1',type:'line',source:'rt',layout:L,paint:{'line-color':ACC,'line-width':['interpolate',['linear'],['zoom'],11,5,15,8]}},under);
  const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=6;x.strokeStyle='#fff';x.beginPath();x.moveTo(19,14.5);x.lineTo(28.5,24);x.lineTo(19,33.5);x.stroke();
  map.addImage('pil',x.getImageData(0,0,48,48),{pixelRatio:2});
- map.addLayer({id:'lednamn',type:'symbol',source:'leder',minzoom:11.5,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,-.95]},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
+ map.addSource('ledp',{type:'geojson',data:empty});map.addLayer({id:'ledp',type:'symbol',source:'ledp',minzoom:11,maxzoom:13.6,layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':.7,'text-justify':'auto','text-max-width':9,'text-padding':8},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
+ map.addLayer({id:'lednamn',type:'symbol',source:'leder',minzoom:13.6,filter:['!=',['get','n'],''],layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,-.95]},paint:{'text-color':col,'text-halo-color':'#fff','text-halo-width':2}});
  map.addLayer({id:'pil',type:'symbol',source:'rt',layout:{'symbol-placement':'line','symbol-spacing':['interpolate',['linear'],['zoom'],11,64,15,44],'icon-size':['interpolate',['linear'],['zoom'],11,.55,13,.7,15,1],'icon-image':'pil','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map'}});
  map.once('idle',()=>{const a=document.querySelector('.maplibregl-ctrl-attrib');a&&(a.classList.remove('maplibregl-compact-show'),a.removeAttribute('open'))});
  map.addImage('vat',RANDER,{pixelRatio:2});try{hojdkurvor(map)}catch(e){console.log('höjd',''+e)}
@@ -155,7 +156,8 @@ $('loc').onclick=()=>{touched=0;locate();if(me)map.easeTo({center:me,zoom:Math.m
 // Leder och slingor
 let leder=[],vald=-1;
 const L0=l=>l.g.reduce((a,p)=>a.concat(p),[]);
-function ritaLeder(){if(!ready||!leder.length)return;map.getSource('leder').setData({type:'FeatureCollection',features:leder.map((l,i)=>({type:'Feature',properties:{i,n:l.n,t:l.t},geometry:{type:'MultiLineString',coordinates:l.g}}))})}
+function ritaLeder(){if(!ready||!leder.length)return;map.getSource('leder').setData({type:'FeatureCollection',features:leder.map((l,i)=>({type:'Feature',properties:{i,n:l.n,t:l.t},geometry:{type:'MultiLineString',coordinates:l.g}}))});
+ const F=[];leder.forEach((l,i)=>{if(!l.n||l.t==='mtb')return;let d=0,n=l.km?l.km/3:1;for(const g of l.g)for(let j=1;j<g.length;j++){d+=dist(g[j-1],g[j]);if(d>=n){F.push({type:'Feature',properties:{n:l.n,t:l.t,i},geometry:{type:'Point',coordinates:g[j]}});n=l.km?1e9:d+2.5}}});map.getSource('ledp').setData({type:'FeatureCollection',features:F})}
 // meter till närmaste punkt på linjen, och var den ligger
 function narmast(l,p){let m=1e9,at=null;const k=111.32*Math.cos(p[1]*Math.PI/180);for(const g of l.g)for(let i=1;i<g.length;i++){const ax=(g[i-1][0]-p[0])*k,ay=(g[i-1][1]-p[1])*110.574,bx=(g[i][0]-p[0])*k,by=(g[i][1]-p[1])*110.574,L=(bx-ax)**2+(by-ay)**2,t=L?Math.max(0,Math.min(1,-(ax*(bx-ax)+ay*(by-ay))/L)):0,x=ax+t*(bx-ax),y=ay+t*(by-ay),d=Math.hypot(x,y);if(d<m){m=d;at=[p[0]+x/k,p[1]+y/110.574]}}return[m,at]}
 const ledText=l=>l.n||{vandring:'Vandringsled',motion:'Motionsspår',mtb:'Mtb-spår'}[l.t];
