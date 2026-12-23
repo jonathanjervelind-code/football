@@ -1,1 +1,1 @@
-{"name":"Run","short_name":"Run","display":"standalone","background_color":"#f8f6f0","theme_color":"#f8f6f0","start_url":"./","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Run","short_name":"Run","display":"standalone","background_color":"#f8f6f0","theme_color":"#f8f6f0","start_url":"./","icons":[{"src":"icon.png?v=34","sizes":"512x512","type":"image/png"}]}
