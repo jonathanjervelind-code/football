@@ -42,6 +42,7 @@ function snap(x, y) {
 }
 const ekey = e => { const a = G.A[e], b = G.B[e]; const f = i => Math.round(G.X[i] / KX * 1e5) + ',' + Math.round(G.Y[i] / KY * 1e5); const p = f(a), q = f(b); return p < q ? p + ' ' + q : q + ' ' + p };
 // extra: 'grus' eller 'natur' ger förslag med annan karaktär än grundvalet
+const hart = o => o.feel === 'upplyst' || o.feel === 'asfalt';
 function costs(o, extra) {
   const run = new Set(o.run || []); C = new Float64Array(G.m); G.old = new Uint8Array(G.m);
   for (let e = 0; e < G.m; e++) {
@@ -58,7 +59,8 @@ function costs(o, extra) {
     if (o.feel === 'land') c *= (f & NATUR ? 1 : 1.7) * (f & STAD ? 1.5 : 1);
     if (o.feel === 'skog') c *= (f & SKOG ? 1 : 1.9) * (f & STAD ? 1.3 : 1);
     if (o.feel === 'led' && !(f & LED)) c *= 2.2;
-    if (o.feel !== 'upplyst') c *= (f & STAD ? 1.3 : 1) * (f & SOFT ? 1 : 1.15);
+    if (o.feel === 'asfalt' && f & SOFT) c *= 2.2;
+    if (!hart(o)) c *= (f & STAD ? 1.3 : 1) * (f & SOFT ? 1 : 1.15);
     if (extra === 'grus' && !(f & SOFT)) c *= 1.7;
     if (extra === 'natur') c *= (f & NATUR ? 1 : 1.5) * (f & STAD ? 1.5 : 1);
     if (run.size) { const old = run.has(ekey(e)); G.old[e] = old ? 1 : 0; if (o.streets === 'nya' ? old : !old) c *= 1.7 }
@@ -102,9 +104,9 @@ function judge(R, o) {
   let par = 0; for (const p of S) { let hit = 0; for (let i = -1; i < 2 && !hit; i++) for (let j = -1; j < 2 && !hit; j++) for (const q of g.get(k(p[0] + i * 30, p[1] + j * 30)) || []) { const a = Math.abs(q[2] - p[2]); if (a > 200 && d - a > 200 && Math.hypot(q[0] - p[0], q[1] - p[1]) < 30) { hit = 1; break } } par += hit }
   let turns = 0; for (let i = 2; i < S.length - 2; i += 2) { const a = Math.atan2(S[i][1] - S[i - 2][1], S[i][0] - S[i - 2][0]), b = Math.atan2(S[i + 2][1] - S[i][1], S[i + 2][0] - S[i][0]); let t = Math.abs(a - b); if (t > Math.PI) t = 2 * Math.PI - t; if (t > 1) turns++ }
   const T = R.len, km = T / 1000; Object.assign(R, { seen, water: w / T, lit: lit / T, soft: soft / T, quiet: 1 - loud / T, fresh: 1 - old / T, natur: nat / T, stad: stad / T, skog: skog / T, led: led / T, par: par / S.length });
-  const want = { vatten: R.water, tyst: R.quiet, upplyst: R.lit, grus: R.soft, land: R.natur * .6 + (1 - R.stad) * .4, skog: R.skog, led: R.led }[o.feel] || 0;
+  const want = { vatten: R.water, tyst: R.quiet, upplyst: R.lit, grus: R.soft, land: R.natur * .6 + (1 - R.stad) * .4, skog: R.skog, led: R.led, asfalt: 1 - R.soft }[o.feel] || 0;
   R.score = R.off * 9 + R.par * 5 + big / T * 3 - want * 2.2 + (turns / km) * (o.pass === 'lugnt' ? .05 : .14) + (cross / km) * (o.pass === 'lugnt' ? 0 : .06) + st / 300 - (o.streets === 'nya' ? R.fresh : 1 - R.fresh) * .8;
-  if (o.feel !== 'upplyst') R.score += R.stad * .9 - R.natur * .5 - R.soft * .7;
+  if (!hart(o)) R.score += R.stad * .9 - R.natur * .5 - R.soft * .7;
   return R;
 }
 const ll = i => [+(G.X[i] / KX).toFixed(6), +(G.Y[i] / KY).toFixed(6)];
@@ -180,7 +182,7 @@ onmessage = async ({ data: o }) => {
     const s = snapStart(o.lon * KX, o.lat * KY), all = []; if (s < 0) throw 'Hittar ingen väg här';
     // Olika sorters rundor: runda, utdragna, extra grus och extra natur
     const plan = []; for (let i = 0; i < 14; i++) plan.push([null, i / 14, (i % 2) * .05, 1]); for (let i = 0; i < 9; i++) plan.push([null, (i + .3) / 9, 0, 1.4]);
-    if (o.feel !== 'upplyst') { for (let i = 0; i < 9; i++) plan.push(['grus', (i + .5) / 9, .02, i % 2 ? 1.35 : 1]); for (let i = 0; i < 9; i++) plan.push(['natur', (i + .7) / 9, .02, i % 2 ? 1 : 1.35]) }
+    if (!hart(o)) { for (let i = 0; i < 9; i++) plan.push(['grus', (i + .5) / 9, .02, i % 2 ? 1.35 : 1]); for (let i = 0; i < 9; i++) plan.push(['natur', (i + .7) / 9, .02, i % 2 ? 1 : 1.35]) }
     const run = async list => { let now; for (const [x, a, ph, lang] of list) { if (x !== now) { costs(o, x); now = x } const R = loop(s, o.km, a * 2 * Math.PI, ph, lang); if (R && R.off < .6) all.push(judge(R, o)); await new Promise(r => setTimeout(r)); if (me !== job) return false } return true };
     costs(o); if (!await run(plan)) return;
     if (!all.some(R => R.off < .1) && !await run(Array.from({ length: 28 }, (_, i) => [null, (i + .5) / 14, i < 14 ? .12 : -.1, 1]))) return;
