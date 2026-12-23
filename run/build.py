@@ -130,10 +130,25 @@ class H(osmium.SimpleHandler):
             for r in a.outer_rings(): s.g.draw(s.pts(r), [s.pts(i) for i in a.inner_rings(r)], bit)
         if a.tags.get("natural") == "water":
             for r in a.outer_rings(): line(s.water, s.pts(r))
-tiles = collections.defaultdict(list); led = []
+# Dricksvatten och toaletter
+class Plats(osmium.SimpleHandler):
+    def __init__(s): super().__init__(); s.p = []
+    def ta(s, t, lon, lat):
+        if t.get("access") in ("private", "no", "customers") or t.get("disused") == "yes": return
+        a = t.get("amenity"); v = a == "drinking_water" or t.get("man_made") in ("water_tap", "water_well") and t.get("drinking_water") == "yes"
+        if t.get("drinking_water") == "no": v = False
+        if v or a == "toilets": s.p.append([round(lon, 5), round(lat, 5), "v" if v else "t"])
+    def node(s, n):
+        if n.location.valid() and len(n.tags): s.ta(n.tags, n.location.lon, n.location.lat)
+    def way(s, w):
+        if w.tags.get("amenity") in ("drinking_water", "toilets"):
+            q = [(n.lon, n.lat) for n in w.nodes if n.location.valid()]
+            if q: s.ta(w.tags, sum(a for a, _ in q) / len(q), sum(b for _, b in q) / len(q))
+tiles = collections.defaultdict(list); led = []; platser = []
 for f in FILES:
     b = osmium.io.Reader(f).header().box()
     rel = Rel(); rel.apply_file(f)
+    pl = Plats(); pl.apply_file(f, locations=True); platser += pl.p; print(f, collections.Counter(p[2] for p in pl.p))
     h = H(Grid(b.bottom_left.lon, b.bottom_left.lat, b.top_right.lon, b.top_right.lat), rel); h.apply_file(f, locations=True)
     for i, parts in h.led.items():
         n, k, lang = rel.rel[i]; L = sum(map(km, parts)); ends = collections.Counter(q for p in parts for q in (p[0], p[-1]))
@@ -191,6 +206,6 @@ os.makedirs(OUT, exist_ok=True)
 for (y, x), rows in tiles.items():
     with open(f"{OUT}/{y}_{x}.json", "w") as o: json.dump(rows, o, separators=(",", ":"))
 json.dump(sorted(f"{y}_{x}" for y, x in tiles), open(f"{OUT}/index.json", "w"))
-led.sort(key=lambda l: l["n"]); json.dump(led, open(f"{OUT}/leder.json", "w"), separators=(",", ":"), ensure_ascii=False)
+json.dump(sorted(platser), open(f"{OUT}/platser.json", "w"), separators=(",", ":")); led.sort(key=lambda l: l["n"]); json.dump(led, open(f"{OUT}/leder.json", "w"), separators=(",", ":"), ensure_ascii=False)
 print(len(led), "leder:", collections.Counter(l["t"] for l in led))
 print(len(tiles), "rutor", sum(map(len, tiles.values())), "vägar")
