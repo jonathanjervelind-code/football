@@ -27,7 +27,7 @@ button{transition:transform .28s cubic-bezier(.2,1.4,.4,1),background .25s,color
 #grip{all:unset;display:block;width:100%;height:20px;cursor:grab;flex:none}#grip::after{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(20,20,19,.18);margin:8px auto 0}#grip:focus-visible::after{background:var(--acc)}
 #peek{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 14px 12px 22px;flex:none}
 #peek .t{min-width:0;flex:1}#peek .t>span{display:block;line-height:1.35}#info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#len{font-weight:600}#len b{font-size:46px;line-height:1;font-weight:700;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-right:6px}#len.tal{font-weight:500;color:var(--dim);margin-bottom:2px;white-space:nowrap}#len.tal b{color:var(--ink)}
+#len{font-weight:600}#len b{font-size:46px;line-height:1;font-weight:700;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin-right:6px}#len.tal{font-weight:500;color:var(--dim);margin-bottom:2px;white-space:nowrap}#len.tal b{color:var(--ink);margin-left:-3px}
 #next{color:var(--dim)}.half #next,.full #next{display:none}
 #go,#stop{width:64px;height:64px;box-shadow:0 6px 18px rgba(255,74,28,.32);border-radius:50%;background:var(--acc);color:#fff}#go svg{margin-left:3px}#stop{background:var(--ink);box-shadow:0 6px 18px rgba(20,20,19,.22)}#stop::after{content:"";width:17px;height:17px;background:#fff;border-radius:4px}
 #body{flex:1;min-height:0;overflow:hidden;padding:0 22px calc(env(safe-area-inset-bottom) + 24px)}.full #body{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
@@ -70,10 +70,10 @@ h2{font-size:17px;font-weight:600;margin:30px 0 4px}#body p{margin:8px 0;color:v
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=11"></script>
+<script src="style.js?v=15"></script>
 <script>
 {
-const V='14',$=i=>document.getElementById(i),B=document.body.classList;
+const V='15',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
