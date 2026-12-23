@@ -35,7 +35,7 @@ button:focus-visible{outline:2px solid #fff}button.on{color:#5DCAA5}.g{color:#99
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
-const V='2',$=i=>document.getElementById(i);
+const V='3',$=i=>document.getElementById(i);
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('run.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('run.'+k,JSON.stringify(v))}catch{}}};
 const W={pass:[['lugnt','ett lugnt pass'],['intervaller','intervaller'],['snabbt','ett snabbt pass']],km:[5,8,10,12,15,18,20].map(k=>[k,k+' km']),feel:[['vatten','längs vattnet'],['tyst','där det är tyst'],['upplyst','där det är upplyst'],['grus','på grus']],streets:[['nya','nya gator'],['kan','gator jag kan']]};
 const sel=Object.assign({pass:'lugnt',km:10,feel:'vatten',streets:'nya'},mem.get('sel',{}));
