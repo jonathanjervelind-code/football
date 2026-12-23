@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install osmium numpy pillow
-      - run: curl -fL --retry 5 -o /tmp/s.pbf https://download.geofabrik.de/europe/sweden-latest.osm.pbf
+      - run: curl -fsSL --retry 12 --retry-delay 15 --retry-all-errors --connect-timeout 20 -o /tmp/s.pbf https://download.geofabrik.de/europe/sweden-latest.osm.pbf
       - run: |
           osmium extract -b 15.9,56.4,16.9,57.1 /tmp/s.pbf -o /tmp/kalmar.osm.pbf
           osmium extract -b 17.6,59.1,18.5,59.55 /tmp/s.pbf -o /tmp/stockholm.osm.pbf
