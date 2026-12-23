@@ -91,7 +91,7 @@ def slingor(ways):
                     c = next(x for x in adj[p[-1]] if x != p[-2]); done.add((p[-1], c)); done.add((c, p[-1])); ids.add(src[p[-1], c]); p.append(c)
                 g.append(p)
         yield g, ids
-def km(p): return sum(math.hypot((a[0] - b[0]) * 111.32 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 110.574) for a, b in zip(p, p[1:]))
+def km(p): return sum(math.hypot((a[0] - b[0]) * 111.585 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 111.335) for a, b in zip(p, p[1:]))
 class H(osmium.SimpleHandler):
     def __init__(s, grid, rel):
         super().__init__(); s.rel = rel; s.led = collections.defaultdict(list); s.g = grid; s.lys = []; s.gen = set(); s.namn = collections.defaultdict(list); s.stat = collections.Counter(); s.idx = {}; s.water = set(); s.loud = set(); s.ways = []

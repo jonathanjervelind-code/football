@@ -2,7 +2,7 @@
 const V = new URL(location).searchParams.get('v') || '';
 const BASE = [1, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.2, 1.35, 1.45, 1.5, 1.8, 2.4, 3.2, 5]; // samma ordning som CLS i build.py
 const SOFT = 1, LIT = 2, WALK = 4, CROSS = 8, WATER = 16, LOUD = 32, NATUR = 64, STAD = 128, SKOG = 256, LED = 512, MINF = .45;
-let PLATS = null, index, loaded = new Set(), rows = [], G = null, C = null, routes = [], KX, KY = 110574;
+let PLATS = null, index, loaded = new Set(), rows = [], G = null, C = null, routes = [], KX, KY = 111335;
 
 async function load(lon, lat, km, min = 0) {
   if (PLATS && D2(PLATS, [lon, lat]) > 45) { rows = []; loaded.clear(); G = null } PLATS = [lon, lat]; // ny del av landet, börja om
@@ -18,7 +18,7 @@ async function load(lon, lat, km, min = 0) {
 }
 function build(lat) {
   varvC.clear();
-  KX = 111320 * Math.cos(lat * Math.PI / 180);
+  KX = 111585 * Math.cos(lat * Math.PI / 180);
   const id = new Map(), X = [], Y = [], A = [], B = [], L = [], K = [], F = [];
   const node = (x, y) => { const k = x * 1e8 + y; let i = id.get(k); if (i === undefined) { i = X.length; id.set(k, i); X.push(x / 1e6 * KX); Y.push(y / 1e6 * KY) } return i };
   for (const w of rows) { let x = w[2], y = w[3], a = node(x, y); for (let i = 4; i < w.length; i += 2) { x += w[i]; y += w[i + 1]; const b = node(x, y); if (a !== b) { A.push(a); B.push(b); L.push(Math.hypot(X[a] - X[b], Y[a] - Y[b])); K.push(w[0]); F.push(w[1]) } a = b } }
@@ -106,16 +106,16 @@ function judge(R, o) {
   return R;
 }
 const ll = i => [+(G.X[i] / KX).toFixed(6), +(G.Y[i] / KY).toFixed(6)];
-const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, delar: R.delar, varv: R.varv, slinga: R.slinga, quiet: R.quiet, natur: R.natur, stad: R.stad, skog: R.skog, led: R.led, wp: R.wp.slice(1, -1).map(ll) });
+const send = R => ({ line: R.ns.map(ll), km: R.len / 1000, water: R.water, lit: R.lit, soft: R.soft, delar: R.delar, varv: R.varv, slinga: R.slinga, quiet: R.quiet, natur: R.natur, stad: R.stad, skog: R.skog, led: R.led, fresh: R.fresh, wp: R.wp.slice(1, -1).map(ll) });
 // ---- Bort till en slinga, runt den, och tillbaka
 let slingor = [], varvC = new Map();
-const D2 = (a, b) => { const k = 111.32 * Math.cos(a[1] * Math.PI / 180); return Math.hypot((a[0] - b[0]) * k, (a[1] - b[1]) * 110.574) };
+const D2 = (a, b) => { const k = 111.585 * Math.cos(a[1] * Math.PI / 180); return Math.hypot((a[0] - b[0]) * k, (a[1] - b[1]) * 111.335) };
 function kedja(l) { // bitarna i en slinga i rätt ordning, som ett varv
   const P = l.g.slice(); let c = P.shift().slice();
   while (P.length) { const e = c[c.length - 1]; let b = 0, bd = 1e9, rev = false; P.forEach((g, i) => { const a = D2(g[0], e), z = D2(g[g.length - 1], e); if (a < bd) { bd = a; b = i; rev = false } if (z < bd) { bd = z; b = i; rev = true } }); const g = P.splice(b, 1)[0]; c = c.concat(rev ? g.slice().reverse() : g) }
   return c;
 }
-function narmast(l, p) { let m = 1e9; const k = 111.32 * Math.cos(p[1] * Math.PI / 180); for (const g of l.g) for (let i = 1; i < g.length; i++) { const ax = (g[i - 1][0] - p[0]) * k, ay = (g[i - 1][1] - p[1]) * 110.574, bx = (g[i][0] - p[0]) * k, by = (g[i][1] - p[1]) * 110.574, L = (bx - ax) ** 2 + (by - ay) ** 2, t = L ? Math.max(0, Math.min(1, -(ax * (bx - ax) + ay * (by - ay)) / L)) : 0; m = Math.min(m, Math.hypot(ax + t * (bx - ax), ay + t * (by - ay))) } return m }
+function narmast(l, p) { let m = 1e9; const k = 111.585 * Math.cos(p[1] * Math.PI / 180); for (const g of l.g) for (let i = 1; i < g.length; i++) { const ax = (g[i - 1][0] - p[0]) * k, ay = (g[i - 1][1] - p[1]) * 111.335, bx = (g[i][0] - p[0]) * k, by = (g[i][1] - p[1]) * 111.335, L = (bx - ax) ** 2 + (by - ay) ** 2, t = L ? Math.max(0, Math.min(1, -(ax * (bx - ax) + ay * (by - ay)) / L)) : 0; m = Math.min(m, Math.hypot(ax + t * (bx - ax), ay + t * (by - ay))) } return m }
 const langd = es => es.reduce((a, e) => a + G.L[e], 0);
 const noder = (s, es) => { const ns = [s]; let u = s; for (const e of es) { u = G.A[e] === u ? G.B[e] : G.A[e]; ns.push(u) } return ns };
 // Varvet på kartans vägar. Null om det inte går att följa eller blir fel längd.
@@ -137,7 +137,7 @@ function viaSlinga(s, l, T, o) {
   let es = ut.slice(); for (let k = 0; k < n; k++) es = es.concat(runt); es = es.concat(hem); const ns = noder(s, es); if (ns[ns.length - 1] !== s) return null;
   const mid = noder(q[i], runt), R = { es, ns, len: langd(es), off: 0, wp: [s, q[i], mid[mid.length >> 1], s] }; judge(R, o); return Object.assign(R, { delar: [a, L, h], varv: n, slinga: l.n || 'Motionsspår' });
 }
-let last = null, job = 0;
+let hist = [], last = null, job = 0;
 onmessage = async ({ data: o }) => {
   try {
     if (o.t === 'restore') {
@@ -155,10 +155,18 @@ onmessage = async ({ data: o }) => {
     if (o.t === 'slinga') {
       const me = ++job, l = slingor.find(x => x.i === o.i), p = [o.lon, o.lat]; if (!l) return; const d = narmast(l, p); if (d > 14) throw 'Slingan ligger för långt bort'; last = o;
       await load(o.lon, o.lat, o.km, d + l.km / 2.5 + .6); if (me !== job) return; costs(o); const R = viaSlinga(snapStart(o.lon * KX, o.lat * KY), l, 0, o); if (!R) throw 'Slingan går inte att följa';
-      routes = [R]; postMessage({ t: 'routes', job: o.job, routes: routes.map(send) }); return;
+      routes = [R]; hist = []; postMessage({ t: 'routes', job: o.job, routes: routes.map(send) }); return;
     }
     if (o.t === 'flip') { const R = routes[o.r]; if (R) { R.es.reverse(); R.ns.reverse(); R.wp.reverse(); if (R.delar) R.delar.reverse() } return }
-    if (o.t === 'edit') { const R = routes[o.r]; if (!R) return; const wp = R.wp.slice(), n = snap(o.lon * KX, o.lat * KY); if (n < 0) return; wp[o.i + 1] = n; const N = through(wp); if (!N) return; N.off = 0; routes[o.r] = judge(N, last); postMessage({ t: 'edit', job: o.job, r: o.r, route: send(routes[o.r]) }); return }
+    if (o.t === 'angra') { const h = hist.pop(); if (h) { routes[h.r] = h.R; postMessage({ t: 'edit', job: o.job, r: h.r, route: send(h.R), left: hist.length }) } return }
+    // Rundan dragen med fingret: bara biten runt punkten räknas om, resten ligger kvar
+    if (o.t === 'dra') {
+      const R = routes[o.r]; if (!R) return; const c = [0]; for (const e of R.es) c.push(c[c.length - 1] + G.L[e] / 1000);
+      let i = c.findIndex(x => x >= o.k - o.w), j = c.findIndex(x => x >= o.k + o.w); if (i < 0) i = 0; if (j < 0) j = R.es.length; const n = snap(o.lon * KX, o.lat * KY);
+      const ute = R.es.slice(0, i).concat(R.es.slice(j)), used = new Set(ute), a = n < 0 ? null : path(R.ns[i], n, used); if (a) for (const e of a) used.add(e); const b = a && path(n, R.ns[j], used);
+      const N = b && clean(R.es.slice(0, i).concat(a, b, R.es.slice(j)), R.ns[0], 180); if (!N || !N.es.length) { postMessage({ t: 'nej', job: o.job }); return }
+      N.off = 0; const m = N.ns.length; N.wp = [N.ns[0], N.ns[m >> 2], N.ns[m >> 1], N.ns[(m * 3) >> 2], N.ns[0]]; hist.push({ r: o.r, R }); routes[o.r] = judge(N, last); postMessage({ t: 'edit', job: o.job, r: o.r, route: send(routes[o.r]), left: hist.length }); return;
+    }
     const me = ++job; last = o; const p0 = [o.lon, o.lat];
     // slingor som ger ungefär rätt längd när man räknar vägen dit och hem
     const nara = slingor.map(l => ({ l, d: narmast(l, p0) })).filter(x => x.l.km >= .9 && x.d * 2.4 + x.l.km < o.km * 1.35 && x.d * 2.4 + 3 * x.l.km > o.km * .6).map(x => { const h = x.d * 2.5; let b = 9; for (let k = 1; k <= 3; k++) b = Math.min(b, Math.abs(h + k * x.l.km - o.km) / o.km + .07 * (k - 1)); return { ...x, b } }).sort((a, b) => a.b - b.b).slice(0, 7);
@@ -176,6 +184,6 @@ onmessage = async ({ data: o }) => {
     for (const lim of [.45, .65]) while (pick.length < 6) { let b = null, bv = 1e9; for (const R of good) { if (pick.includes(R)) continue; const ov = pick.length ? Math.max(...pick.map(P => same(R, P))) : 0; if (ov >= lim) continue; const v = R.score + ov * 1.5; if (v < bv) { bv = v; b = R } } if (!b) break; pick.push(b) }
     if (!pick.length) throw 'Hittar ingen runda härifrån'; costs(o); const via = []; for (const x of nara) { if (s < 0) break; const R = viaSlinga(s, x.l, o.km, o); await new Promise(r => setTimeout(r)); if (me !== job) return; if (R) { R.b = Math.abs(R.len / 1000 - o.km) / o.km + .07 * (R.varv - 1); if (R.b < .32) via.push(R) } }
     via.sort((a, b) => a.b - b.b); const olika = []; for (const R of via) if (olika.length < 3 && !olika.some(Q => Q.slinga === R.slinga || same(R, Q) > .75)) olika.push(R);
-    pick.splice(1, 0, ...olika); routes = pick; postMessage({ t: 'routes', job: o.job, routes: pick.map(send) });
+    pick.splice(1, 0, ...olika); routes = pick; hist = []; postMessage({ t: 'routes', job: o.job, routes: pick.map(send) });
   } catch (e) { postMessage({ t: 'fel', job: o.job, text: typeof e === 'string' ? e : 'Något gick fel, försök igen', detail: '' + (e && e.stack || e) }) }
 };
