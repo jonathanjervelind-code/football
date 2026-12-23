@@ -152,6 +152,7 @@ onmessage = async ({ data: o }) => {
       });
       postMessage({ t: 'restored', job: o.job, routes: routes.map(R => R && send(R)) }); return;
     }
+    if (o.t === 'klar') { hist = []; return }
     if (o.t === 'slingor') { slingor = o.l; return }
     // Vald slinga: dit, runt och hem från där du är
     if (o.t === 'slinga') {

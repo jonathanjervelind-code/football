@@ -50,7 +50,7 @@ h2{font-size:17px;font-weight:600;margin:30px 0 4px}#body p{margin:8px 0;color:v
 .running .st{pointer-events:none}
 #map canvas{-webkit-touch-callout:none}.tag{width:44px;height:44px;z-index:5;border-radius:50%;background:var(--acc);border:12px solid #fff;box-shadow:0 6px 22px rgba(40,34,20,.45);pointer-events:none}
 #tips{position:absolute;left:14px;bottom:calc(var(--v,120px) + 14px);max-width:250px;border-radius:24px;padding:14px 20px;z-index:4;animation:in .4s}
-body.running #tips{display:none}#hall{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+body.running #tips,body.editing #tips,body:not(.editing) #flip,body:not(.editing) #klar,.editing #komp,.editing #loc{display:none}#klar{position:absolute;right:14px;bottom:calc(var(--v,120px) + 80px);width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;justify-content:center;z-index:4;animation:in .25s}.snapv #klar{transition:bottom .42s cubic-bezier(.22,1,.36,1)}.grepp{width:18px;height:18px;border-radius:50%;background:#fff;border:4.5px solid var(--acc);pointer-events:none;box-shadow:0 1px 5px rgba(40,34,20,.3)}#hall{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
 .editing .km,.langt .km{display:none}.langt .st{font-size:0;padding:0;border:0;background:none;box-shadow:none}
 .me{z-index:4;width:22px;height:22px;border-radius:50%;background:#1677ff;border:3.5px solid #fff;box-shadow:0 1px 8px rgba(0,40,120,.45);pointer-events:none}
 #tools #komp.on{background:var(--ink)}
@@ -62,7 +62,8 @@ body.running #tips{display:none}#hall{transition:transform .45s cubic-bezier(.3,
 </style></head><body>
 <div id="map"></div>
 <div id="tools" class="glass"><button id="flip" aria-label="Byt håll"><svg id="hall" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20.2V9.3a5.2 5.2 0 0 1 10.4 0v7.6M13.2 13.5l3.7 3.7 3.7-3.7"/></svg></button><button id="komp" aria-label="Vrid kartan åt mitt håll"><svg id="nal" viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M12 3.2l3.6 8.8H8.4z" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M8.4 12l3.6 8.8 3.6-8.8z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg></button><button id="loc" aria-label="Visa var jag är"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8L4.3 10.5c-.7.3-.6 1.3.1 1.4l6.7 1 1 6.7c.1.7 1.1.8 1.4.1z"/></svg></button></div>
-<div id="tips" class="glass" hidden>Håll fingret på rundan och dra för att ändra den</div>
+<button id="klar" aria-label="Klar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 12.6l4.4 4.4L18.8 7.6"/></svg></button>
+<div id="tips" class="glass" hidden>Håll fingret på rundan för att ändra den</div>
 <button id="near" class="glass" hidden></button>
 <div id="sheet">
 <button id="grip" aria-label="Visa mer eller mindre"></button>
@@ -74,10 +75,10 @@ body.running #tips{display:none}#hall{transition:transform .45s cubic-bezier(.3,
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=23"></script>
+<script src="style.js?v=24"></script>
 <script>
 {
-const V='23',$=i=>document.getElementById(i),B=document.body.classList;
+const V='24',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -154,7 +155,7 @@ function draw(f){
  if(!ready)return;marks.forEach(m=>m.remove());marks=[];rita(R,f&&!running);if(!R)return;
  $('gm').href=gmaps(R);
  let d=0,n=1;for(let i=1;i<R.line.length;i++){const a=R.line[i-1],b=R.line[i],l=dist(a,b);while(d+l>=n&&n<R.km-.3){const f=(n-d)/l;const E=el('km');{const s=el('kmi',n);E.className='';E.append(s);s.className='km';s.style.animationDelay=f&&!running?(120+650*n/R.km|0)+'ms':'0s'}marks.push(new maplibregl.Marker({subpixelPositioning:true,element:E}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map));n++}d+=l}
- startM.setLngLat(R.line[0]).addTo(map);startM.getElement().style.zIndex=2;krock();
+ startM.setLngLat(R.line[0]).addTo(map);startM.getElement().style.zIndex=2;krock();grepp();
   if(running)framme();else say(num(R.km),running&&ledNu>=0?'På '+ledText(leder[ledNu]):info(R));cards();hall();hojder(R);visaHojd();if(step===1)put(stops()[1],true);
  const s=isSaved(R)>=0;$('save').className=s?'i on':'i';$('save').setAttribute('aria-label',s?'Ta bort från sparade':'Spara rundan');$('save').querySelector('path').setAttribute('fill',s?'currentColor':'none');
  near();if(f)fit(R)}
@@ -166,7 +167,12 @@ function cards(){const C=$('cards');C.hidden=!routes.length;C.textContent='';rou
  let v=bana(0,Q.length-1),u='';if(R.delar&&R.delar[0]+R.delar[2]>.15){const c=langs(R),a=c.findIndex(x=>x>=R.delar[0]),z=c.findIndex(x=>x>=R.km-R.delar[2]);u=bana(0,a)+bana(z<0?Q.length-1:z,Q.length-1);v=bana(a,z<0?Q.length-1:z)}
  const b=document.createElement('button');b.className=i===cur?'c':'';b.setAttribute('aria-pressed',i===cur);b.innerHTML=`<svg viewBox="0 0 98 62" aria-hidden="true"><path class="vag" d="${u}"/><path d="${v}"/><circle cx="${Q[0][0].toFixed(1)}" cy="${Q[0][1].toFixed(1)}" r="3.4"/></svg><span></span><span class="g"></span>`;const t=b.querySelectorAll('span');t[0].textContent=num(R.km);t[1].textContent=R.delar?utanKm(R.slinga):info(R).split(', ')[0];if(R.delar)b.classList.add('via');b.setAttribute('aria-label',num(R.km)+' '+info(R));
  b.onclick=()=>{if(busy||i===cur)return;const l=C.scrollLeft;setEdit(false);cur=i;draw(true);keep();C.scrollLeft=l;C.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};C.append(b)})}
-function setEdit(){angra=0;near()}
+// Redigera: håll på rundan för att gå in, bocken för att bli klar
+let fore=1;
+function setEdit(pa){if(pa&&!editing){fore=step;editing=true;stallKompass(false);worker.postMessage({t:'klar'});B.add('editing');to(0);grepp()}else if(!pa&&editing){editing=false;B.remove('editing')}angra=0;near()}
+// Prickar längs rundan visar var man kan ta tag
+function grepp(){const R=routes[cur];if(!R||!editing)return;const c=langs(R),T=c[c.length-1],n=Math.max(5,Math.min(9,Math.round(T/1.2)));for(let i=1;i<n;i++){const j=c.findIndex(x=>x>=T*i/n),f=(T*i/n-c[j-1])/((c[j]-c[j-1])||1),a=R.line[j-1],b=R.line[j];marks.push(new maplibregl.Marker({subpixelPositioning:true,element:el('grepp')}).setLngLat([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]).addTo(map))}}
+$('klar').onclick=()=>{if(busy)return;setEdit(false);to(fore);draw(true);keep()};
 worker.onmessage=({data:m})=>{if(m.job!==job)return;
  if(m.t==='fel'){busy=false;console.log(m.detail);if(!routes.length||!$('len').className){routes=[];draw();say(m.text)}return}
  if(m.t==='nej'){busy=false;sistRitad=null;draw();return}
@@ -235,9 +241,9 @@ setInterval(()=>{if(running&&!document.hidden)$('info').textContent=tidrad()},10
 const punkt=e=>{const t=e.touches?e.touches[0]||e.changedTouches[0]:e,b=box.getBoundingClientRect();return[t.clientX-b.left,t.clientY-b.top]};
 const fria=()=>{map.dragPan.enable();map.touchZoomRotate.enable()};
 const slapp=()=>{if(!g)return;clearTimeout(g.t);if(g.m){g.m.remove();fria()}g=null};
-const ner=e=>{slapp();if(e.touches&&e.touches.length>1||e.button||busy||!routes[cur]||vald>=0&&!running)return;g={p:punkt(e),t:setTimeout(tag,360)}};
+const ner=e=>{const h=g&&g.q;slapp();if(h){sistRitad=null;draw()}if(e.touches&&e.touches.length>1||e.button||busy||running||!routes[cur]||vald>=0)return;g={p:punkt(e)};if(editing)tag();else g.t=setTimeout(tag,360)};
 function tag(){const R=routes[cur];if(!g||!R)return;const c=langs(R);let b=26,k=-1,at=null;for(let i=1;i<R.line.length;i++){const a=map.project(R.line[i-1]),z=map.project(R.line[i]),vx=z.x-a.x,vy=z.y-a.y,L=vx*vx+vy*vy,t=L?Math.max(0,Math.min(1,((g.p[0]-a.x)*vx+(g.p[1]-a.y)*vy)/L)):0,d=Math.hypot(a.x+t*vx-g.p[0],a.y+t*vy-g.p[1]);if(d<b){b=d;k=c[i-1]+(c[i]-c[i-1])*t;at=[a.x+t*vx,a.y+t*vy]}}
- if(k<0){g=null;return}clearTimeout(tryck);map.stop();map.dragPan.disable();map.touchZoomRotate.disable();touched=Date.now();$('tips').hidden=true;kv.set('tips',9);g.k=k;g.R=R;g.at=map.unproject(at);g.m=new maplibregl.Marker({subpixelPositioning:true,element:el('tag')}).setLngLat(g.at).addTo(map);g.m.getElement().style.zIndex=5}
+ if(k<0){g=null;return}clearTimeout(tryck);if(!editing)setEdit(true);map.stop();map.dragPan.disable();map.touchZoomRotate.disable();touched=Date.now();$('tips').hidden=true;kv.set('tips',9);g.k=k;g.R=R;g.at=map.unproject(at);g.m=new maplibregl.Marker({subpixelPositioning:true,element:el('tag')}).setLngLat(g.at).addTo(map);g.m.getElement().style.zIndex=5}
 const bredd=()=>Math.min(Math.max(.25,dist([g.at.lng,g.at.lat],g.q)*1.3),2,g.R.km*.2);
 const dra=e=>{if(!g)return;const p=punkt(e);if(!g.m){if(e.touches&&e.touches.length>1||Math.hypot(p[0]-g.p[0],p[1]-g.p[1])>9)slapp();return}if(e.cancelable)e.preventDefault();e.stopPropagation();touched=Date.now();const x=map.unproject(p);g.q=[x.lng,x.lat];g.m.setLngLat(x);const c=langs(g.R),w=bredd(),L=g.R.line;let i=c.findIndex(x=>x>=g.k-w),j=c.findIndex(x=>x>=g.k+w);if(j<0)j=L.length-1;ritar++;map.getSource('rt').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:L.slice(0,i+1).concat([g.q],L.slice(j))}})};
 const upp=e=>{if(!g)return;clearTimeout(g.t);if(!g.m){g=null;return}e.stopPropagation();if(!g.q||dist([g.at.lng,g.at.lat],g.q)<.02){slapp();sistRitad=null;draw();return}const w=bredd(),x=g;g=null;x.m.remove();fria();busy=true;clearTimeout(tryck);worker.postMessage({t:'dra',job,r:cur,k:x.k,w,lon:x.q[0],lat:x.q[1]})};
