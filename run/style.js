@@ -1,13 +1,14 @@
 // Lugn terrängkarta med orienteringskartans tydlighet. Data: OpenFreeMap / OpenMapTiles / OpenStreetMap, höjder från AWS Terrain Tiles
 const ACC = '#ff4a1c';
-const MILJO = [['Skog', '#cbdfbd'], ['Åker', '#f6e7b4'], ['Park och gräs', '#e4edcf'], ['Våtmark', 'vat'], ['Strand', '#f7eed3'], ['Vatten', '#b4d9ea'], ['Bebyggelse', '#efebe4'], ['Stig och grusväg', 'stig'], ['Höjdkurva, 5 meter', 'hojd']];
+const LEDER = { vandring: '#17724a', motion: '#2159d6', mtb: '#6b665e' };
+const MILJO = [['Vandringsled', LEDER.vandring, 1], ['Motionsspår', LEDER.motion, 1], ['Mtb-spår', LEDER.mtb, 1], ['Skog', '#cbdfbd'], ['Åker', '#f6e7b4'], ['Park och gräs', '#e4edcf'], ['Våtmark', 'vat'], ['Strand', '#f7eed3'], ['Vatten', '#b4d9ea'], ['Bebyggelse', '#efebe4'], ['Stig och grusväg', 'stig'], ['Höjdkurva, 5 meter', 'hojd']];
 const RANDER = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#8cc3da'; x.fillRect(0, 4, 16, 2); x.fillRect(0, 12, 16, 2); return x.getImageData(0, 0, 16, 16) })();
 const KARTA = (() => {
   const src = 'openmaptiles', name = ['coalesce', ['get', 'name:sv'], ['get', 'name']], cls = (...c) => ['in', ['get', 'class'], ['literal', c]], w = (...p) => ['interpolate', ['exponential', 1.5], ['zoom'], ...p];
   const fill = (id, layer, color, filter, minzoom = 0) => ({ id, type: 'fill', source: src, 'source-layer': layer, minzoom, ...(filter && { filter }), paint: color === 'vat' ? { 'fill-pattern': 'vat' } : { 'fill-color': color } });
   const line = (id, layer, color, width, filter, dash, minzoom = 0) => ({ id, type: 'line', source: src, 'source-layer': layer, minzoom, ...(filter && { filter }), layout: { 'line-cap': dash ? 'butt' : 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': width, ...(dash && { 'line-dasharray': dash }) } });
   const text = (id, layer, size, color, filter, extra = {}, minzoom = 0) => ({ id, type: 'symbol', source: src, 'source-layer': layer, minzoom, ...(filter && { filter }), layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': size, 'text-max-width': 8, ...extra }, paint: { 'text-color': color, 'text-halo-color': '#f8f6f0', 'text-halo-width': 1.6 } });
-  const M = Object.fromEntries(MILJO), big = cls('motorway', 'trunk', 'primary'), mid = cls('secondary', 'tertiary'), small = cls('minor', 'service'), paved = ['==', ['get', 'surface'], 'paved'], blue = '#3f86a3', black = '#33312e', street = '#fff', grus = '#94602f';
+  const M = Object.fromEntries(MILJO.map(x => x.slice(0, 2))), big = cls('motorway', 'trunk', 'primary'), mid = cls('secondary', 'tertiary'), small = cls('minor', 'service'), paved = ['==', ['get', 'surface'], 'paved'], blue = '#3f86a3', black = '#33312e', street = '#fff', grus = '#94602f';
   return { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { [src]: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#f8f6f0' } },
     fill('bebyggt', 'landuse', M['Bebyggelse'], cls('residential', 'suburb', 'neighbourhood', 'commercial', 'retail', 'school', 'university', 'hospital')), fill('industri', 'landuse', '#e6e1d9', cls('industrial', 'railway', 'garages', 'quarry')),
