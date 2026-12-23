@@ -11,7 +11,7 @@
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#f8f6f0;color:var(--ink);font:17px/1.4 -apple-system,Inter,system-ui,sans-serif;font-kerning:normal;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-body{position:fixed;inset:0}@media(display-mode:standalone){body{bottom:auto;height:100vh}body::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top)*1.35);background:linear-gradient(rgba(20,20,19,.42),rgba(20,20,19,.2) 55%,transparent);z-index:3;pointer-events:none}}#matt{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)}
+body{position:fixed;inset:0}@media(display-mode:standalone){body::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top)*1.35);background:linear-gradient(rgba(20,20,19,.42),rgba(20,20,19,.2) 55%,transparent);z-index:3;pointer-events:none}}#matt{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)}
 #map{position:absolute;inset:0;background:#f8f6f0}
 button,a.b{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center;white-space:nowrap}
 button:focus-visible,a.b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.on{color:var(--ink)!important}.g{color:var(--dim)}
@@ -36,7 +36,7 @@ button{transition:opacity .25s,background .25s,color .25s}button:active{opacity:
 #peek .t>span{display:block;line-height:1.35}#info{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #len{font:var(--t3)}#info:empty{display:none!important}#grip{height:calc(12px + 8px*var(--p,1))}#grip::after{margin-top:calc(5px + 3px*var(--p,1))}#peek{min-height:calc(52px + 16px*var(--p,1));padding-left:calc(24px - 4px*var(--p,1));padding-right:calc(10px + 6px*var(--p,1));padding-bottom:calc(8px + 4px*var(--p,1))}#go{width:calc(44px + 12px*var(--p,1))!important;height:calc(44px + 12px*var(--p,1))!important}#sheet.snap #peek,#sheet.snap #go,#sheet.snap #grip,#sheet.snap #len,#sheet.snap #len b{transition:all .5s cubic-bezier(.32,.72,0,1)}#len.tal{font:600 calc(20px + 6px*var(--p,1))/1 -apple-system,Inter,system-ui,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer}#len.tal b{font:700 calc(32px + 12px*var(--p,1))/1 -apple-system,Inter,system-ui,sans-serif;font-variant-numeric:proportional-nums}
 #go,#stop{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff}#go svg,.i svg,#tools svg{display:block;flex:none}#paus,#lopa{display:none}.running.paus #lopa{display:none!important}.running.paus #paus{display:flex;flex:1;min-width:0;gap:4px;align-items:center;animation:in .2s}.running.paus #peek{padding-left:10px}#quit{color:#fff}#quit[hidden]+#ran{margin-left:4px}#ran{flex:1;min-width:0;height:48px;border-radius:24px;background:#fff;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums}.running #sheet{background:var(--ink);color:#fff}.running #grip,.running #peek .t{display:none}.running #peek{padding:8px 8px 8px 24px}.running #lopa{display:flex;flex:1;justify-content:space-between;align-items:baseline;min-width:0;padding-right:8px}#lopa b{font:600 22px/1 -apple-system,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}#lopa small{font:500 15px/1 -apple-system,Inter,system-ui,sans-serif;color:#a5a29b}#lopa b:last-child{color:#a5a29b}#stop{background:none}#stop .s2,.paus #stop .s1{display:none}.paus #stop .s2{display:block}#ring{transition:stroke-dasharray .6s}
-#sheet.snap #body,#sheet.snap #rest{transition:opacity .25s}#body{flex:1;min-height:0;overflow:hidden;padding:0 20px calc(env(safe-area-inset-bottom) + 24px)}.full #body{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#sheet.snap #body,#sheet.snap #rest{transition:opacity .25s}#body{flex:1;min-height:0;overflow:hidden;padding:0 20px calc(env(safe-area-inset-bottom) + 24px)}#fakta{padding-bottom:28px}.full #body{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 #cards{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;margin:0 -20px;padding:0 20px 8px;scrollbar-width:none;overscroll-behavior-x:contain}#cards::-webkit-scrollbar{display:none}
 #cards button{flex:none;min-width:128px;max-width:176px;display:block;background:var(--fill);border-radius:20px;padding:12px 14px 11px;transition:opacity .25s,background .25s,color .25s}#cards svg{display:block;width:100%;height:56px;margin-bottom:8px;overflow:visible}#cards span.g{font:var(--t5)}#cards span:first-of-type{font-weight:600}#cards span{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
 #cards .sken{pointer-events:none;height:131px;background:linear-gradient(100deg,rgba(20,20,19,.05) 35%,rgba(20,20,19,.1) 50%,rgba(20,20,19,.05) 65%) 0 0/260% 100%;animation:sken 1.3s linear infinite}@keyframes sken{from{background-position:130% 0}to{background-position:-130% 0}}
@@ -86,10 +86,10 @@ body.running #tips,body.editing #tips,body:not(.editing) #flip,body:not(.editing
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-contour@0.1.0/dist/index.min.js"></script>
-<script src="style.js?v=40"></script>
+<script src="style.js?v=41"></script>
 <script>
 {
-const V='40',$=i=>document.getElementById(i),B=document.body.classList;
+const V='41',$=i=>document.getElementById(i),B=document.body.classList;
 // Allt sparas bara på telefonen
 const db=new Promise(ok=>{try{const q=indexedDB.open('run',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});
 const kv={async get(k){const d=await db;if(!d)return;return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},async set(k,v){const d=await db;if(!d)return false;return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)})}};
@@ -97,7 +97,10 @@ const W={pass:[['lugnt','ett lugnt pass'],['intervaller','intervaller'],['snabbt
 const word=(k,v)=>(W[k].find(x=>x[0]==v)||W[k][0])[1],num=k=>k.toFixed(1).replace('.',',')+' km';
 let sel={pass:'lugnt',km:10,feel:'land',streets:'nya'},keys=[],saved=[],logg=[];
 let start=null,manual=false,me=null,routes=[],cur=0,editing=false,running=0,job=0,marks=[],eds=[],ready=false,busy=false,touched=0,lock=null,guess=false,fixAt=0,denied=false,fresh=true,angra=0;
-const HH=()=>document.body.offsetHeight||window['inner'+'Height'];
+// Appen på hemskärmen: ligger kartan under statusraden ska den fylla hela skärmen, annars exakt den yta som finns
+const hemma=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const hojden=()=>{const b=document.body,full=hemma()&&$('matt').offsetHeight>20&&window.innerWidth<window.innerHeight;b.style.bottom=full?'auto':'';b.style.height=full?Math.max(window.innerHeight,screen.height)+'px':''};
+const HH=()=>document.body.offsetHeight||window.innerHeight;hojden();
 // Panelen: 0 = bara en rad, 1 = halva, 2 = hela. Dra, eller tryck på handtaget.
 const S=$('sheet');let step=1,vis=0;
 const luft=()=>parseFloat(getComputedStyle($('body')).paddingBottom)-24>4?20:8;
@@ -113,7 +116,7 @@ const to=(n,refit)=>{if(running)n=0;step=n;B.toggle('full',n===2);B.toggle('half
  S.addEventListener('touchstart',e=>e.touches.length===1&&down(e.touches[0].clientY,e.target,e.touches[0].clientX),{passive:true});S.addEventListener('touchmove',e=>move(e.touches[0].clientY,e,e.touches[0].clientX),{passive:false});S.addEventListener('touchend',up);S.addEventListener('touchcancel',up);
  S.addEventListener('mousedown',e=>down(e.clientY,e.target));addEventListener('mousemove',e=>move(e.clientY,e));addEventListener('mouseup',up);
  S.addEventListener('click',e=>{if(Date.now()-(S.dataset.drag||0)<80){e.stopPropagation();e.preventDefault()}},true);
- $('grip').onclick=()=>to(step===2?0:step+1,true);addEventListener('resize',()=>{map.resize();to(step)})}
+ $('grip').onclick=()=>to(step===2?0:step+1,true);addEventListener('resize',()=>{hojden();map.resize();to(step)})}
 const showSel=()=>{for(const k in W){$(k).value=sel[k];$(k).previousElementSibling.textContent=word(k,sel[k])}};
 for(const k in W){const s=$(k);for(const [v,t] of W[k])s.add(new Option(t,v));s.onchange=()=>{sel={...sel,[k]:k==='km'?+s.value:s.value};showSel()}}
 // Plus-kortet: berätta hur du vill springa, så kommer nya rundor
