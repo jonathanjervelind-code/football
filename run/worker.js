@@ -2,6 +2,8 @@
 const V = new URL(location).searchParams.get('v') || '';
 const BASE = [1, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.2, 1.35, 1.45, 1.5, 1.8, 2.4, 3.2, 5]; // samma ordning som CLS i build.py
 const SOFT = 1, LIT = 2, WALK = 4, CROSS = 8, WATER = 16, LOUD = 32, NATUR = 64, STAD = 128, SKOG = 256, LED = 512, MINF = .45;
+// Kartan saknar uppgift om belysning på det mesta i tätort, så asfalterade vägar där räknas som upplysta
+const ljus = f => f & LIT || (f & STAD && !(f & SOFT));
 let PLATS = null, index, loaded = new Set(), rows = [], G = null, C = null, routes = [], KX, KY = 111335;
 
 async function load(lon, lat, km, min = 0) {
@@ -51,7 +53,7 @@ function costs(o, extra) {
     if (o.pass === 'snabbt' && f & SOFT) c *= 1.25;
     if (o.feel === 'vatten' && !(f & WATER)) c *= 1.9;
     if (o.feel === 'tyst') c *= f & LOUD ? 2 : 1;
-    if (o.feel === 'upplyst' && !(f & LIT)) c *= 2;
+    if (o.feel === 'upplyst' && !ljus(f)) c *= 2;
     if (o.feel === 'grus' && !(f & SOFT)) c *= 1.9;
     if (o.feel === 'land') c *= (f & NATUR ? 1 : 1.7) * (f & STAD ? 1.5 : 1);
     if (o.feel === 'skog') c *= (f & SKOG ? 1 : 1.9) * (f & STAD ? 1.3 : 1);
@@ -94,7 +96,7 @@ function loop(s, km, th, ph, lang = 1) {
 }
 function judge(R, o) {
   const { X, Y, L, K, F } = G, seen = new Set(); let w = 0, lit = 0, soft = 0, big = 0, loud = 0, rep = 0, cross = 0, st = 0, old = 0, nat = 0, stad = 0, skog = 0, led = 0;
-  for (const e of R.es) { const f = F[e], l = L[e]; if (seen.has(e)) rep += l; seen.add(e); if (f & WATER) w += l; if (f & LIT) lit += l; if (f & SOFT) soft += l; if (f & LOUD) loud += l; if (f & CROSS) cross++; if (f & NATUR) nat += l; if (f & STAD) stad += l; if (f & SKOG) skog += l; if (f & LED) led += l; if (K[e] >= 11 && K[e] <= 13 && !(f & WALK)) big += l; if (K[e] === 14) st += l; if (G.old[e]) old += l }
+  for (const e of R.es) { const f = F[e], l = L[e]; if (seen.has(e)) rep += l; seen.add(e); if (f & WATER) w += l; if (ljus(f)) lit += l; if (f & SOFT) soft += l; if (f & LOUD) loud += l; if (f & CROSS) cross++; if (f & NATUR) nat += l; if (f & STAD) stad += l; if (f & SKOG) skog += l; if (f & LED) led += l; if (K[e] >= 11 && K[e] <= 13 && !(f & WALK)) big += l; if (K[e] === 14) st += l; if (G.old[e]) old += l }
   const S = []; let d = 0; for (let i = 1; i < R.ns.length; i++) { const a = R.ns[i - 1], b = R.ns[i], l = Math.hypot(X[a] - X[b], Y[a] - Y[b]), n = Math.max(1, Math.ceil(l / 25)); for (let j = 0; j < n; j++) S.push([X[a] + (X[b] - X[a]) * j / n, Y[a] + (Y[b] - Y[a]) * j / n, d + l * j / n]); d += l }
   const g = new Map(), k = (x, y) => Math.floor(x / 30) * 1e6 + Math.floor(y / 30); for (const p of S) { const q = k(p[0], p[1]); g.has(q) ? g.get(q).push(p) : g.set(q, [p]) }
   let par = 0; for (const p of S) { let hit = 0; for (let i = -1; i < 2 && !hit; i++) for (let j = -1; j < 2 && !hit; j++) for (const q of g.get(k(p[0] + i * 30, p[1] + j * 30)) || []) { const a = Math.abs(q[2] - p[2]); if (a > 200 && d - a > 200 && Math.hypot(q[0] - p[0], q[1] - p[1]) < 30) { hit = 1; break } } par += hit }
